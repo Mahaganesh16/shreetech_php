@@ -81,9 +81,10 @@ function initShreeTech() {
     return absY >= 80 && (absY % 50 === 0 || absY % 40 === 0);
   };
 
-  // 0. Initialize Lenis Smooth Scroll Engine (On-Demand RAF for discrete mouse wheels only)
+  // 0. Initialize Lenis Smooth Scroll Engine (Desktop non-touch wheel only; mobile uses native inertia scroll)
   let lenis = window.__lenis || null;
   let wakeLenis = () => { };
+  const shouldUseLenis = () => window.innerWidth >= 1024 && !isLastPointerTouch();
   if (!lenis && typeof Lenis !== 'undefined' && typeof ResizeObserver !== 'undefined' && !shouldReduceMotion()) {
     try {
       lenis = new Lenis({
@@ -94,9 +95,19 @@ function initShreeTech() {
         syncTouch: false,
         autoRaf: false,
         virtualScroll: (data) => {
+          if (!shouldUseLenis()) {
+            if (lenis && lenis.isScrolling === 'smooth') {
+              lenis.reset();
+            }
+            return false;
+          }
           const e = data && data.event;
           if (e && e.type === 'wheel') {
-            return isRealMouseWheel(e);
+            const allow = isRealMouseWheel(e);
+            if (!allow && lenis && lenis.isScrolling === 'smooth') {
+              lenis.reset();
+            }
+            return allow;
           }
           return true;
         },
@@ -108,6 +119,17 @@ function initShreeTech() {
 
       let lenisRafId = null;
       let idleUntil = 0;
+
+      const cancelLenisSmooth = () => {
+        if (lenisRafId) {
+          cancelAnimationFrame(lenisRafId);
+          lenisRafId = null;
+        }
+        idleUntil = 0;
+        if (lenis && lenis.isScrolling === 'smooth') {
+          lenis.reset();
+        }
+      };
 
       const tickLenis = (time) => {
         lenisRafId = null;
@@ -123,7 +145,7 @@ function initShreeTech() {
       };
 
       wakeLenis = (holdMs = 450) => {
-        if (!lenis || document.hidden || shouldReduceMotion()) return;
+        if (!lenis || document.hidden || shouldReduceMotion() || !shouldUseLenis()) return;
         idleUntil = Math.max(idleUntil, performance.now() + holdMs);
         if (!lenisRafId) {
           lenisRafId = requestAnimationFrame(tickLenis);
@@ -137,8 +159,13 @@ function initShreeTech() {
         return rawScrollTo(...args);
       };
 
+      window.addEventListener('touchstart', cancelLenisSmooth, { passive: true, capture: true });
       window.addEventListener('wheel', (e) => {
-        if (isRealMouseWheel(e)) wakeLenis(600);
+        if (shouldUseLenis() && isRealMouseWheel(e)) {
+          wakeLenis(600);
+        } else {
+          cancelLenisSmooth();
+        }
       }, { passive: true });
       window.addEventListener('keydown', (e) => {
         if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
@@ -146,12 +173,20 @@ function initShreeTech() {
         }
       }, { passive: true });
       window.addEventListener('pointerdown', (e) => {
-        if (e.clientX >= document.documentElement.clientWidth - 20) {
+        if (e.pointerType === 'touch') {
+          cancelLenisSmooth();
+        } else if (e.clientX >= document.documentElement.clientWidth - 20) {
           wakeLenis(350);
         }
       }, { passive: true });
       window.addEventListener('hashchange', () => wakeLenis(600), { passive: true });
-      window.addEventListener('resize', () => wakeLenis(300), { passive: true });
+      window.addEventListener('resize', () => {
+        if (!shouldUseLenis()) {
+          cancelLenisSmooth();
+        } else {
+          wakeLenis(300);
+        }
+      }, { passive: true });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && lenisRafId) {
           cancelAnimationFrame(lenisRafId);
@@ -389,10 +424,6 @@ function initShreeTech() {
     if (!mobileMenu) return;
     if (open) {
       mobileMenu.classList.remove('hidden');
-      if (isSinglePageApp) {
-        refreshSectionOffsets();
-        evaluateScrollSpy();
-      }
     } else {
       mobileMenu.classList.add('hidden');
     }
@@ -1520,29 +1551,35 @@ function initShreeTech() {
     });
   };
 
+  const setMobileActiveByHref = (targetHref) => {
+    if (!mobileNavLinks || !mobileNavLinks.length || !targetHref) return;
+    let matched = null;
+    mobileNavLinks.forEach((link) => {
+      if (link.getAttribute('href') === targetHref) {
+        matched = link;
+      }
+    });
+    if (matched) {
+      setMobileActiveLink(matched);
+    }
+  };
+
   if (mobileMenu && mobileNavLinks.length) {
     mobileNavLinks.forEach((link) => {
-      const activateTouched = () => setMobileActiveLink(link);
-      link.addEventListener('pointerdown', activateTouched, { passive: true });
-      link.addEventListener('touchstart', activateTouched, { passive: true });
-    });
-
-    // Update highlight live if user slides finger across mobile menu links
-    mobileMenu.addEventListener('touchmove', (e) => {
-      if (!e.touches || !e.touches[0]) return;
-      const hit = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
-      const link = hit ? hit.closest('a.mobile-nav-link') : null;
-      if (link && mobileMenu.contains(link)) {
+      link.addEventListener('click', () => {
         setMobileActiveLink(link);
-      }
-    }, { passive: true });
+        if (typeof link.blur === 'function') {
+          link.blur();
+        }
+      });
+    });
   }
 
-  const updateActiveNav = (newIndex, activeSectionId) => {
+  const updateActiveNav = (newIndex) => {
     if (newIndex === currentActiveNavIndex) return;
     currentActiveNavIndex = newIndex;
 
-    // 1. Sync GooeyNav liquid pill on desktop (>= 1024px)
+    // Sync GooeyNav liquid pill on desktop (>= 1024px) only; mobile menu active state updates strictly on click
     if (window.innerWidth >= 1024 && gooeyEl && gooeyEl.__gooeyNavInstance && typeof gooeyEl.__gooeyNavInstance.select === 'function') {
       if (newIndex >= 0) {
         gooeyEl.__gooeyNavInstance.select(newIndex);
@@ -1553,23 +1590,6 @@ function initShreeTech() {
           if (lnk) lnk.removeAttribute('aria-current');
         });
       }
-    }
-
-    // 2. Sync mobile nav active link styling (strictly one selected item at a time)
-    if (mobileNavLinks && mobileNavLinks.length) {
-      const canonicalId = activeSectionId === 'why-us'
-        ? 'about'
-        : (activeSectionId === 'testimonials' ? 'projects' : activeSectionId);
-      let matchedLink = null;
-      if (newIndex >= 0) {
-        mobileNavLinks.forEach((link) => {
-          const href = link.getAttribute('href');
-          if (href === '#' + canonicalId || (newIndex === 0 && href === '#home')) {
-            matchedLink = link;
-          }
-        });
-      }
-      setMobileActiveLink(matchedLink);
     }
   };
 
@@ -1635,11 +1655,14 @@ function initShreeTech() {
     }
     setTimeout(() => {
       refreshSectionOffsets();
-      evaluateScrollSpy();
+      if (!window.location.hash) {
+        evaluateScrollSpy();
+      }
     }, 200);
   }
 
   // Smooth scroll handler for all internal anchor links (Directory cards, mobile links, buttons, footer)
+  let mobileScrollTimer = null;
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     // Avoid double-handling gooey-nav links
     if (anchor.closest('.gooey-nav')) return;
@@ -1655,16 +1678,23 @@ function initShreeTech() {
       const target = document.querySelector(hash);
       if (target) {
         e.preventDefault();
+        if (mobileScrollTimer) {
+          clearTimeout(mobileScrollTimer);
+          mobileScrollTimer = null;
+        }
 
         const isMobileAnchor = !!anchor.closest('#mobile-menu');
         if (isMobileAnchor && anchor.classList.contains('mobile-nav-link')) {
           setMobileActiveLink(anchor);
+          if (typeof anchor.blur === 'function') {
+            anchor.blur();
+          }
         }
 
         // Identify corresponding nav index and lock briefly during smooth scroll
         const found = navTrackSections.find((item) => '#' + item.id === hash);
         if (found) {
-          navClickLockUntil = performance.now() + 1200;
+          navClickLockUntil = performance.now() + 1400;
           updateActiveNav(found.navIndex, found.id);
         }
 
@@ -1672,7 +1702,7 @@ function initShreeTech() {
           setMobileMenuOpen(false);
           const navOffset = 80;
           const targetTop = target.getBoundingClientRect().top + window.pageYOffset - navOffset;
-          if (lenis && !shouldReduceMotion()) {
+          if (lenis && shouldUseLenis() && !shouldReduceMotion()) {
             lenis.scrollTo(target, { offset: -navOffset, duration: 1.0 });
           } else {
             smoothScrollToY(targetTop);
@@ -1684,7 +1714,10 @@ function initShreeTech() {
         };
 
         if (isMobileAnchor) {
-          setTimeout(runScrollToTarget, 140);
+          mobileScrollTimer = setTimeout(() => {
+            mobileScrollTimer = null;
+            runScrollToTarget();
+          }, 160);
         } else {
           runScrollToTarget();
         }
@@ -1694,23 +1727,34 @@ function initShreeTech() {
 
   // Handle direct navigation with hash on page load
   if (window.location.hash) {
+    setMobileActiveByHref(window.location.hash);
     setTimeout(() => {
       const initialTarget = document.querySelector(window.location.hash);
       if (initialTarget) {
+        const found = navTrackSections.find((item) => '#' + item.id === window.location.hash);
+        if (found) {
+          navClickLockUntil = performance.now() + 1400;
+          updateActiveNav(found.navIndex, found.id);
+        }
         const navOffset = 80;
         const targetTop = initialTarget.getBoundingClientRect().top + window.pageYOffset - navOffset;
-        if (lenis && !shouldReduceMotion()) {
+        if (lenis && shouldUseLenis() && !shouldReduceMotion()) {
           lenis.scrollTo(initialTarget, { offset: -navOffset, duration: 1.0 });
         } else {
           smoothScrollToY(targetTop);
         }
-        const found = navTrackSections.find((item) => '#' + item.id === window.location.hash);
-        if (found) {
-          updateActiveNav(found.navIndex, found.id);
-        }
       }
     }, 300);
   }
+
+  // Close mobile menu and unlock scroll cleanly on bfcache restore
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      setMobileMenuOpen(false);
+      document.body.style.overflow = '';
+      if (lenis) lenis.start();
+    }
+  });
 
   // Pause off-screen continuous CSS animations (hero orbit & tech marquee) to keep scrolling 60FPS
   // Using data attributes instead of inline animationPlayState preserves CSS :hover pause rules!
@@ -1782,7 +1826,7 @@ function initShreeTech() {
     if (pinTrack) {
       updateStackingCards(false, y);
     }
-    if (isSinglePageApp && (window.innerWidth >= 1024 || (mobileMenu && !mobileMenu.classList.contains('hidden')))) {
+    if (isSinglePageApp && window.innerWidth >= 1024) {
       evaluateScrollSpy(y);
     }
   };
@@ -1798,7 +1842,7 @@ function initShreeTech() {
     if (nativeScrollRaf) return;
     nativeScrollRaf = requestAnimationFrame(() => {
       nativeScrollRaf = null;
-      const y = lenis && lenis.isScrolling === 'smooth' ? lenis.scroll : (window.scrollY || window.pageYOffset || 0);
+      const y = (lenis && shouldUseLenis() && lenis.isScrolling === 'smooth') ? lenis.scroll : (window.scrollY || window.pageYOffset || 0);
       syncAllOnScroll(y);
     });
   }, { passive: true });

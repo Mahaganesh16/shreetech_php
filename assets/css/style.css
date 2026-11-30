@@ -13,6 +13,8 @@
 :root {
   --font-heading: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --leading-heading: 1.25;
+  --leading-body: 1.65;
 }
 
 * {
@@ -67,6 +69,27 @@ h6,
 
 h1 {
   letter-spacing: -0.02em;
+}
+
+/* Common heading & content line-height system across all pages and sections */
+h1:not([class*="leading-"]) {
+  line-height: 1.18;
+}
+
+h2:not([class*="leading-"]),
+h3:not([class*="leading-"]),
+h4:not([class*="leading-"]),
+h5:not([class*="leading-"]),
+h6:not([class*="leading-"]) {
+  line-height: var(--leading-heading);
+}
+
+main :is(p, li):not([class*="leading-"]):not([data-field-error]),
+main > section .leading-relaxed,
+#project-modal .leading-relaxed,
+#job-details-modal .leading-relaxed,
+#resume-success-modal .leading-relaxed {
+  line-height: var(--leading-body);
 }
 
 .font-stat {
@@ -170,8 +193,16 @@ h1 {
 :is(.glass-card, .flip-card-front, .flip-card-back, .about-stat-card, .orbit-service-card, .stacking-card-box) :is(p, li, .font-normal, .font-medium) {
   color: #1E293B;
   font-weight: 500;
-  line-height: 1.65;
   letter-spacing: -0.005em;
+}
+
+.orbit-service-card {
+  line-height: 1.5;
+}
+
+:is(.glass-card, .flip-card-front, .flip-card-back, .about-stat-card, .orbit-service-card, .stacking-card-box) :is(p, li):not([class*="leading-"]):not([data-field-error]),
+:is(.glass-card, .flip-card-front, .flip-card-back, .about-stat-card, .orbit-service-card, .stacking-card-box) :is(p, li).leading-relaxed {
+  line-height: var(--leading-body);
 }
 
 :is(.glass-card, .flip-card-front, .flip-card-back, .about-stat-card, .orbit-service-card, .stacking-card-box) :is(h1, h2, h3, h4, h5, h6) {
@@ -185,7 +216,7 @@ h1 {
   text-align: justify;
   text-justify: inter-word;
   text-align-last: left;
-  line-height: 1.72;
+  line-height: var(--leading-body);
   overflow-wrap: break-word;
   hyphens: none;
 }
@@ -610,20 +641,19 @@ html[data-motion-override="off"] .flip-card-inner {
   transition: none;
 }
 
-@media (any-hover: hover) {
-  html:not([data-last-pointer="touch"]) #mobile-menu a.mobile-nav-link:hover {
+#mobile-menu a.mobile-nav-link:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #mobile-menu a.mobile-nav-link:hover {
     color: #C01858;
     background-color: #FFF0F5;
     border-color: #F1E6EE;
   }
 }
 
-#mobile-menu a.mobile-nav-link:active {
-  color: #C01858 !important;
-  background-color: #FFF0F5 !important;
-  border-color: #F1E6EE !important;
-}
-
+#mobile-menu a.mobile-nav-link:active,
 #mobile-menu a[data-mobile-active="true"] {
   color: #C01858 !important;
   background-color: #FFF0F5 !important;
@@ -1979,7 +2009,7 @@ html[data-motion-override="off"] .stacking-card-box {
   font-size: 0.875rem;
   color: #CBD5E1;
   font-weight: 400;
-  line-height: 1.68;
+  line-height: var(--leading-body);
   letter-spacing: 0.004em;
 }
 
@@ -2011,7 +2041,7 @@ html[data-motion-override="off"] .stacking-card-box {
   font-size: 0.875rem;
   color: #CBD5E1;
   font-weight: 400;
-  line-height: 1.62;
+  line-height: var(--leading-body);
   letter-spacing: 0.004em;
 }
 

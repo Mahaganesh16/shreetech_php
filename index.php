@@ -1080,7 +1080,7 @@ Explore
       <h2 class="text-3xl sm:text-4xl font-black text-[#0F172A] tracking-tight font-heading">
         Trusted by Technology Leaders
       </h2>
-      <p class="mt-3 text-base text-[#475569] font-normal font-body">
+      <p class="mt-3 text-base text-[#475569] leading-relaxed font-normal font-body">
         Read what engineering and product executives say about partnering with Shree Tech.
       </p>
     </div>
@@ -1590,7 +1590,7 @@ Explore
       <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F172A] font-heading">
         Architectural Highlights
       </h4>
-      <div class="space-y-2 text-xs sm:text-sm text-[#1E293B] font-medium font-body">
+      <div class="space-y-2 text-xs sm:text-sm text-[#1E293B] leading-relaxed font-medium font-body">
         <div class="flex items-start gap-2">
           <i data-lucide="check-circle-2" class="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5"></i>
           <span>Sub-second response latencies verified under peak production load</span>

@@ -124,7 +124,7 @@ $isHomePage = ($currentPage === 'index.php' || $currentPage === '' || $currentPa
         <a href="#" class="footer-legal-link whitespace-nowrap">Terms of Service</a>
         <a href="#" class="footer-legal-link whitespace-nowrap">Security</a>
         <button
-          onclick="var reduce = !!(window.__shreeShouldReduceMotion && window.__shreeShouldReduceMotion()); if (window.__lenis && !reduce) { window.__lenis.scrollTo(0, { duration: 1.2 }); } else { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }"
+          onclick="var reduce = !!(window.__shreeShouldReduceMotion && window.__shreeShouldReduceMotion()); var isDesktopMouse = window.innerWidth >= 1024 && document.documentElement.getAttribute('data-last-pointer') !== 'touch'; if (window.__lenis && isDesktopMouse && !reduce) { window.__lenis.scrollTo(0, { duration: 1.2 }); } else { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }"
           class="footer-back-top px-3.5 py-1.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
         >
           <span>Back to top</span>

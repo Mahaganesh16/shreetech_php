@@ -262,7 +262,7 @@ $openPositions = [
         <h2 class="text-2xl sm:text-3xl font-black text-[#C01858] tracking-tight font-heading mb-2">
           Submit Your Resume
         </h2>
-        <p class="text-xs sm:text-sm text-[#475569] font-medium font-body max-w-lg mx-auto">
+        <p class="text-xs sm:text-sm text-[#475569] leading-relaxed font-medium font-body max-w-lg mx-auto">
           Please fill out the details below and attach your latest resume. Our talent team will review your application promptly.
         </p>
       </div>
@@ -478,7 +478,7 @@ $openPositions = [
       <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F172A] font-heading mb-2">
         Key Responsibilities
       </h4>
-      <ul id="modal-job-responsibilities" class="space-y-2 text-xs sm:text-sm text-[#334155] font-medium font-body"></ul>
+      <ul id="modal-job-responsibilities" class="space-y-2 text-xs sm:text-sm text-[#334155] leading-relaxed font-medium font-body"></ul>
     </div>
 
     <!-- Skills -->
@@ -646,10 +646,12 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       const formSection = document.getElementById('submit-resume');
       if (formSection) {
-        if (window.__lenis) {
+        const isDesktopMouse = window.innerWidth >= 1024 && document.documentElement.getAttribute('data-last-pointer') !== 'touch';
+        if (window.__lenis && isDesktopMouse) {
           window.__lenis.scrollTo(formSection, { offset: -90, duration: 1.2 });
         } else {
-          formSection.scrollIntoView({ behavior: 'smooth' });
+          const topY = Math.max(0, formSection.getBoundingClientRect().top + window.pageYOffset - 90);
+          window.scrollTo({ top: topY, behavior: 'smooth' });
         }
         setTimeout(function () {
           const nameInput = document.getElementById('career-name');

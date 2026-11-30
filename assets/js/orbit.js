@@ -440,14 +440,14 @@
         const diffY = e.clientY - this.dragStartY;
 
         if (this.dragLock === null) {
-          if (Math.abs(diffY) > 8 && Math.abs(diffY) >= Math.abs(diffX)) {
+          if (Math.abs(diffY) > 5 && Math.abs(diffY) >= Math.abs(diffX) * 0.75) {
             this.dragLock = 'vertical';
             this.isDragging = false;
             this.activePointerId = null;
             this.updateMovingState();
             return;
           }
-          if (Math.abs(diffX) > 8 && Math.abs(diffX) > Math.abs(diffY)) {
+          if (Math.abs(diffX) > 12 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
             this.dragLock = 'horizontal';
           } else {
             return;
