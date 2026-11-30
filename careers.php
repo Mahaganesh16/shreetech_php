@@ -572,7 +572,10 @@ document.addEventListener('DOMContentLoaded', function () {
     (jobData.responsibilities || []).forEach(function (resp) {
       const li = document.createElement('li');
       li.className = 'flex items-start gap-2';
-      li.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4 text-[#C01858] shrink-0 mt-0.5"></i><span>' + resp + '</span>';
+      li.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4 text-[#C01858] shrink-0 mt-0.5"></i>';
+      const txt = document.createElement('span');
+      txt.textContent = resp;
+      li.appendChild(txt);
       respList.appendChild(li);
     });
 
@@ -658,17 +661,27 @@ document.addEventListener('DOMContentLoaded', function () {
   const successModal = document.getElementById('resume-success-modal');
   const closeSuccessBtn = document.getElementById('close-success-modal-btn');
 
-  if (closeSuccessBtn) {
-    closeSuccessBtn.addEventListener('click', function () {
-      if (successModal) {
-        successModal.classList.add('opacity-0', 'pointer-events-none', 'invisible');
-        successModal.querySelector('.relative').classList.add('scale-95');
-        successModal.querySelector('.relative').classList.remove('scale-100');
-        successModal.setAttribute('aria-hidden', 'true');
-        if (window.__lenis) window.__lenis.start();
-      }
-    });
+  function closeSuccessModal() {
+    if (!successModal) return;
+    successModal.classList.add('opacity-0', 'pointer-events-none', 'invisible');
+    const dialog = successModal.querySelector('.relative');
+    if (dialog) {
+      dialog.classList.add('scale-95');
+      dialog.classList.remove('scale-100');
+    }
+    successModal.setAttribute('aria-hidden', 'true');
+    if (window.__lenis) window.__lenis.start();
   }
+
+  if (closeSuccessBtn) {
+    closeSuccessBtn.addEventListener('click', closeSuccessModal);
+  }
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (jobModal && jobModal.getAttribute('aria-hidden') === 'false') closeJobModal();
+    if (successModal && successModal.getAttribute('aria-hidden') === 'false') closeSuccessModal();
+  });
 });
 </script>
 

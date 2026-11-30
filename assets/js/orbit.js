@@ -82,20 +82,20 @@
     build() {
       this.width = this.root.clientWidth || 1200;
       this.height = this.root.clientHeight || 750;
-      this.isMobile = this.width < 768;
-      this.isTablet = this.width >= 768 && this.width < 1100;
+      this.isMobile = this.width < 640;
+      this.isTablet = this.width >= 640 && this.width < 1150;
 
       // Calculate horizontal elliptical path geometry (tighter vertical framing)
       if (this.isMobile) {
-        this.rx = Math.min(270, Math.round(this.width * 0.38));
-        this.ry = Math.min(118, Math.round(this.height * 0.215));
+        this.rx = Math.min(260, Math.round(this.width * 0.37));
+        this.ry = Math.min(110, Math.round(this.height * 0.19));
         this.cx = this.width / 2;
-        this.cy = Math.round(this.height * 0.40);
+        this.cy = Math.round(this.height * 0.42);
       } else if (this.isTablet) {
         this.rx = Math.min(340, Math.round(this.width * 0.34));
-        this.ry = Math.min(132, Math.round(this.height * 0.23));
+        this.ry = Math.min(130, Math.round(this.height * 0.215));
         this.cx = this.width / 2;
-        this.cy = Math.round(this.height * 0.40);
+        this.cy = Math.round(this.height * 0.41);
       } else {
         // Desktop: compact ellipse framing with zero top/bottom clipping
         this.rx = Math.min(390, Math.round(this.width * 0.32));

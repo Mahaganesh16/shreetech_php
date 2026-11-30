@@ -132,7 +132,7 @@ require_once __DIR__ . '/includes/header.php';
             Shreetech Web Development 
           </span>
           <span class="block mt-1 sm:mt-2">
-            <span id="hero-rotating-phrase" class="inline-block whitespace-nowrap text-gradient-brand transition-all duration-300">
+            <span id="hero-rotating-phrase" class="inline-block sm:whitespace-nowrap text-gradient-brand transition-all duration-300">
               Service and Solutions
             </span>
           </span>
@@ -254,6 +254,7 @@ require_once __DIR__ . '/includes/header.php';
                 src="images/phoenix-hero.webp"
                 alt="ShreeTech Phoenix Bird Icon"
                 decoding="async"
+                fetchpriority="high"
                 class="w-full h-full object-contain select-none pointer-events-auto filter drop-shadow-[0_20px_45px_rgba(255,107,0,0.35)] transition-transform duration-300 hover:scale-105"
               >
 
@@ -473,7 +474,7 @@ require_once __DIR__ . '/includes/header.php';
       <!-- 6 Advantages in 3D Flip Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7">
       <?php foreach ($whyChooseUsData as $idx => $item): ?>
-        <div class="flip-card-wrapper h-[340px] sm:h-[370px] md:h-[400px] w-full select-none group cursor-pointer reveal-init reveal-up stagger-<?php echo ($idx + 1); ?>">
+        <div class="why-us-flip-card flip-card-wrapper w-full select-none group cursor-pointer reveal-init reveal-up stagger-<?php echo ($idx + 1); ?>">
           <div class="flip-card-inner">
             <!-- Front -->
             <div class="flip-card-front glass-card p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl flex flex-col justify-between border border-[#F1E6EE] shadow-xs group-hover:border-[#C01858] transition-colors duration-[1000ms]">
@@ -643,7 +644,7 @@ require_once __DIR__ . '/includes/header.php';
                   <div class="flex items-center gap-2.5 w-full justify-center shrink-0 pt-1">
                     <a
                       href="#contact"
-                      class="glass-btn-primary px-5 py-2.5 rounded-xl text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-md hover:scale-102 transition-transform"
+                      class="glass-btn-primary px-4 sm:px-5 py-2.5 rounded-xl text-white font-semibold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 shadow-md hover:scale-102 transition-transform"
                     >
                       <span>Discuss Requirement</span>
                       <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -1101,7 +1102,7 @@ require_once __DIR__ . '/includes/header.php';
         class="flex w-full overflow-x-auto no-scrollbar gap-4 sm:gap-7 select-none py-2 px-0 sm:px-4 snap-x snap-mandatory sm:snap-none"
       >
         <?php foreach ($marqueeTestimonials as $t): ?>
-          <div class="w-full sm:w-[440px] h-[295px] sm:h-[280px] shrink-0 snap-center flip-card-wrapper group cursor-pointer select-none">
+          <div class="testimonial-flip-card w-full sm:w-[440px] h-[295px] sm:h-[280px] shrink-0 snap-center flip-card-wrapper group cursor-pointer select-none">
             <div class="flip-card-inner">
               
               <!-- Front -->

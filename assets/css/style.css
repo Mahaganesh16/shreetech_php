@@ -73,6 +73,28 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+/* Polyfills for utility classes absent from static Tailwind v3 bundle */
+.w-4\.5 { width: 1.125rem; }
+.h-4\.5 { height: 1.125rem; }
+.w-6\.5 { width: 1.625rem; }
+.h-6\.5 { height: 1.625rem; }
+.w-13 { width: 3.25rem; }
+.h-13 { height: 3.25rem; }
+.max-w-5xl { max-width: 64rem; }
+.shadow-2xs { box-shadow: 0 1px 1px 0 rgba(15, 23, 42, 0.04); }
+.shadow-xs { box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05); }
+.hover\:scale-102:hover,
+.group:hover .group-hover\:scale-102 { transform: scale(1.02); }
+@media (min-width: 640px) {
+  .sm\:w-13 { width: 3.25rem; }
+  .sm\:h-13 { height: 3.25rem; }
+  .sm\:mb-7 { margin-bottom: 1.75rem; }
+  .sm\:px-4\.5 { padding-left: 1.125rem; padding-right: 1.125rem; }
+}
+@media (min-width: 768px) {
+  .md\:flex-nowrap { flex-wrap: nowrap; }
+}
+
 @media (max-width: 767px) {
   body {
     letter-spacing: 0;
@@ -405,6 +427,50 @@ h1 {
 
 #why-us .flip-card-inner {
   z-index: 2;
+}
+
+/* Responsive #why-us flip-card heights so front & back content never clips on narrow phones or 3-col 1024px tablets */
+.why-us-flip-card {
+  height: 388px;
+}
+
+@media (max-width: 359px) {
+  .why-us-flip-card {
+    height: 432px;
+  }
+
+  .why-us-flip-card .flip-card-front,
+  .why-us-flip-card .flip-card-back {
+    padding: 1.125rem !important;
+  }
+
+  .testimonial-flip-card {
+    height: 332px !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .why-us-flip-card {
+    height: 392px;
+  }
+}
+
+@media (min-width: 768px) {
+  .why-us-flip-card {
+    height: 422px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .why-us-flip-card {
+    height: 452px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .why-us-flip-card {
+    height: 405px;
+  }
 }
 
 #why-us .flip-card-front {
@@ -1389,14 +1455,40 @@ h1 {
 }
 
 @media (max-width: 639px) {
+  #projects-pin-stage {
+    padding-top: 3.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .projects-header-wrapper {
+    margin-bottom: 0.75rem !important;
+  }
+
+  .projects-badge {
+    margin-bottom: 0.45rem !important;
+  }
+
+  .projects-heading {
+    margin-bottom: 0.65rem !important;
+  }
+
+  .projects-filter-nav {
+    gap: 0.35rem;
+  }
+
+  .project-filter-btn {
+    padding: 0.35rem 0.68rem;
+    font-size: 0.7rem;
+  }
+
   .stacking-card-item {
-    top: calc(var(--stack-idx, 0) * 10px);
+    top: calc(var(--stack-idx, 0) * 8px);
   }
   .stacking-cards-deck {
-    height: calc(clamp(340px, calc(100vh - 315px), 540px) + 90px);
+    height: calc(clamp(165px, calc(100dvh - 370px), 330px) + 92px);
   }
   .open-project-modal {
-    height: clamp(340px, calc(100vh - 315px), 540px);
+    height: clamp(165px, calc(100dvh - 370px), 330px);
   }
 }
 

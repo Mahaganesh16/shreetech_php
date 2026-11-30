@@ -1448,7 +1448,11 @@ function initShreeTech() {
 
     anchor.addEventListener('click', (e) => {
       const hash = anchor.getAttribute('href');
-      if (!hash || hash === '#' || hash.startsWith('#!')) return;
+      if (!hash || hash === '#') {
+        e.preventDefault();
+        return;
+      }
+      if (hash.startsWith('#!')) return;
 
       const target = document.querySelector(hash);
       if (target) {
