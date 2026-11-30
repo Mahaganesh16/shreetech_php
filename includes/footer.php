@@ -2,16 +2,18 @@
 if (!isset($navLinks) || !isset($servicesData)) {
     require_once __DIR__ . '/data.php';
 }
+$currentPage = $currentPage ?? basename($_SERVER['PHP_SELF'] ?? 'index.php');
+$isHomePage = ($currentPage === 'index.php' || $currentPage === '' || $currentPage === '/');
 ?>
 </main>
 
-<footer class="site-footer relative z-10 pb-10 sm:pb-12 overflow-hidden">
+<footer class="site-footer relative z-[5] pb-10 sm:pb-12 overflow-hidden">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="footer-grid grid grid-cols-12 md:grid-cols-2 lg:grid-cols-12 gap-x-4 gap-y-8 sm:gap-10 pb-10 sm:pb-16">
       
       <!-- Brand Info (4 Cols Desktop / Full Row Mobile) -->
       <div class="col-span-12 md:col-span-1 lg:col-span-4 space-y-4">
-        <a href="#home" class="flex items-center gap-3 group">
+        <a href="<?php echo $isHomePage ? '#home' : 'index.php#home'; ?>" class="flex items-center gap-3 group">
           <div class="footer-logo-badge w-10 h-10 rounded-xl p-1.5 flex items-center justify-center group-hover:scale-105 transition-transform">
             <img src="images/logo-icon.png" alt="Shree Tech Logo" class="w-full h-full object-contain">
           </div>
@@ -82,7 +84,7 @@ if (!isset($navLinks) || !isset($servicesData)) {
         <ul class="footer-link-list space-y-2.5 font-body">
           <?php foreach (array_slice($servicesData, 0, 6) as $s): ?>
             <li>
-              <a href="#services">
+              <a href="<?php echo $isHomePage ? '#services' : 'index.php#services'; ?>">
                 <?php echo htmlspecialchars($s['title']); ?>
               </a>
             </li>
@@ -122,7 +124,7 @@ if (!isset($navLinks) || !isset($servicesData)) {
         <a href="#" class="footer-legal-link whitespace-nowrap">Terms of Service</a>
         <a href="#" class="footer-legal-link whitespace-nowrap">Security</a>
         <button
-          onclick="if (window.__lenis) { window.__lenis.scrollTo(0, { duration: 1.2 }); } else { window.scrollTo({top: 0, behavior: 'smooth'}); }"
+          onclick="var reduce = !!(window.__shreeShouldReduceMotion && window.__shreeShouldReduceMotion()); if (window.__lenis && !reduce) { window.__lenis.scrollTo(0, { duration: 1.2 }); } else { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }"
           class="footer-back-top px-3.5 py-1.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
         >
           <span>Back to top</span>
@@ -134,18 +136,18 @@ if (!isset($navLinks) || !isset($servicesData)) {
 </footer>
 
 <!-- Lucide Icons (Local UMD bundle loaded deterministically before app scripts) -->
-<script src="assets/js/lucide.min.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/lucide.min.js'); ?>"></script>
+<script src="assets/js/lucide.min.js?v=<?php echo (int) (@filemtime(__DIR__ . '/../assets/js/lucide.min.js') ?: 1); ?>" defer></script>
 
 <!-- Lenis Smooth Scroll Engine (Momentum-based 60/120 FPS Fluid Scroll) -->
-<script src="assets/js/lenis.min.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/lenis.min.js'); ?>"></script>
+<script src="assets/js/lenis.min.js?v=<?php echo (int) (@filemtime(__DIR__ . '/../assets/js/lenis.min.js') ?: 1); ?>" defer></script>
 
 <!-- Core Script -->
-<script src="assets/js/main.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/main.js'); ?>"></script>
+<script src="assets/js/main.js?v=<?php echo (int) (@filemtime(__DIR__ . '/../assets/js/main.js') ?: 1); ?>" defer></script>
 
 <!-- React Bits GooeyNav Interactive Engine -->
-<script src="assets/js/gooey-nav.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/gooey-nav.js'); ?>"></script>
+<script src="assets/js/gooey-nav.js?v=<?php echo (int) (@filemtime(__DIR__ . '/../assets/js/gooey-nav.js') ?: 1); ?>" defer></script>
 
 <!-- 3D Orbit Services Interactive Engine (Dominik Koch Architecture) -->
-<script src="assets/js/orbit.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/orbit.js'); ?>"></script>
+<script src="assets/js/orbit.js?v=<?php echo (int) (@filemtime(__DIR__ . '/../assets/js/orbit.js') ?: 1); ?>" defer></script>
 </body>
 </html>

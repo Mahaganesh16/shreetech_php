@@ -150,8 +150,12 @@
   pointer-events: none;
 }
 
-@media (hover: hover) {
-  .gooey-nav__link:hover {
+@media (any-hover: hover) {
+  html:not([data-last-pointer="touch"]) .gooey-nav__link:hover {
     color: var(--gn-ink, #C01858);
   }
+}
+
+.gooey-nav__link:active {
+  color: var(--gn-ink, #C01858);
 }

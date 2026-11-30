@@ -117,7 +117,7 @@ $openPositions = [
 <!-- =========================================================================
      1. CAREERS HERO SECTION
      ========================================================================= -->
-<section class="relative pt-24 pb-10 sm:pt-28 sm:pb-10 md:pt-28 md:pb-12 overflow-hidden">
+<section class="relative z-10 pt-24 pb-10 sm:pt-28 sm:pb-10 md:pt-28 md:pb-12 overflow-x-clip overflow-y-visible">
   <!-- Ambient Colorful Glows -->
   <div class="absolute top-12 left-1/2 -translate-x-1/2 w-[720px] h-[380px] rounded-full pointer-events-none" style="background: radial-gradient(ellipse at center, rgba(255, 107, 0, 0.11) 0%, rgba(192, 24, 88, 0.09) 42%, rgba(139, 92, 246, 0.08) 65%, transparent 76%);"></div>
 
@@ -163,7 +163,7 @@ $openPositions = [
 <!-- =========================================================================
      2. OPENING POSITIONS SECTION
      ========================================================================= -->
-<section id="openings" class="relative pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-10 bg-transparent overflow-hidden scroll-mt-24">
+<section id="openings" class="relative z-10 pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-10 bg-transparent overflow-x-clip overflow-y-visible scroll-mt-24">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     
     <div class="mb-6 sm:mb-8">
@@ -248,7 +248,7 @@ $openPositions = [
 <!-- =========================================================================
      3. SUBMIT YOUR RESUME SECTION (Exact UI from user image 3)
      ========================================================================= -->
-<section id="submit-resume" class="relative pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-12 bg-transparent overflow-hidden scroll-mt-24">
+<section id="submit-resume" class="relative z-10 pt-[5.75rem] pb-16 sm:pt-8 sm:pb-16 md:pt-8 md:pb-20 bg-transparent overflow-x-clip overflow-y-visible scroll-mt-24">
   <!-- Subtle Ambient Glow -->
   <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[480px] rounded-full pointer-events-none" style="background: radial-gradient(ellipse at center, rgba(255, 107, 0, 0.09) 0%, rgba(192, 24, 88, 0.09) 45%, rgba(139, 92, 246, 0.07) 65%, transparent 76%);"></div>
 
@@ -429,7 +429,7 @@ $openPositions = [
   aria-modal="true"
   aria-hidden="true"
 >
-  <div class="relative w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#F1E6EE] transform scale-95 transition-all duration-300 max-h-[90vh] overflow-y-auto">
+  <div class="relative w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#F1E6EE] transform scale-95 transition-all duration-300 max-h-[88svh] overflow-y-auto overscroll-contain" data-lenis-prevent>
     
     <!-- Close Button -->
     <button
@@ -594,18 +594,26 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     jobModal.classList.remove('opacity-0', 'pointer-events-none', 'invisible');
-    jobModal.querySelector('.relative').classList.remove('scale-95');
-    jobModal.querySelector('.relative').classList.add('scale-100');
+    const dialog = jobModal.querySelector('.relative');
+    if (dialog) {
+      dialog.classList.remove('scale-95');
+      dialog.classList.add('scale-100');
+    }
     jobModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
     if (window.__lenis) window.__lenis.stop();
   }
 
   function closeJobModal() {
     if (!jobModal) return;
     jobModal.classList.add('opacity-0', 'pointer-events-none', 'invisible');
-    jobModal.querySelector('.relative').classList.add('scale-95');
-    jobModal.querySelector('.relative').classList.remove('scale-100');
+    const dialog = jobModal.querySelector('.relative');
+    if (dialog) {
+      dialog.classList.add('scale-95');
+      dialog.classList.remove('scale-100');
+    }
     jobModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
     if (window.__lenis) window.__lenis.start();
   }
 
@@ -670,6 +678,7 @@ document.addEventListener('DOMContentLoaded', function () {
       dialog.classList.remove('scale-100');
     }
     successModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
     if (window.__lenis) window.__lenis.start();
   }
 

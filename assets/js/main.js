@@ -17,21 +17,68 @@ function initShreeTech() {
     }
   };
 
-  const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const hasFineHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  const shouldReduceMotion = () => {
+    if (typeof window.__shreeShouldReduceMotion === 'function') {
+      return window.__shreeShouldReduceMotion();
+    }
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  };
+
+  const shouldPauseShowcase = () => {
+    if (typeof window.__shreeShouldPauseShowcase === 'function') {
+      return window.__shreeShouldPauseShowcase();
+    }
+    return document.documentElement.getAttribute('data-motion-override') === 'off';
+  };
+
+  // Pointer-type tracking so 2-in-1 / touch laptops retain mouse hover while touch taps avoid sticky hover
+  const setLastPointerType = (pointerType) => {
+    if (!pointerType) return;
+    if (document.documentElement.getAttribute('data-last-pointer') !== pointerType) {
+      document.documentElement.setAttribute('data-last-pointer', pointerType);
+    }
+  };
+  const isLastPointerTouch = () => document.documentElement.getAttribute('data-last-pointer') === 'touch';
+  if ('PointerEvent' in window) {
+    window.addEventListener('pointerdown', (e) => {
+      setLastPointerType(e.pointerType || 'mouse');
+    }, { passive: true, capture: true });
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+        setLastPointerType(e.pointerType);
+      }
+    }, { passive: true });
+  } else {
+    window.addEventListener('touchstart', () => setLastPointerType('touch'), { passive: true, capture: true });
+    window.addEventListener('mousemove', () => setLastPointerType('mouse'), { passive: true });
+  }
+
   const smoothScrollToY = (topY) => {
     const safeTop = Math.max(0, topY);
     try {
-      window.scrollTo({ top: safeTop, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      window.scrollTo({ top: safeTop, behavior: shouldReduceMotion() ? 'auto' : 'smooth' });
     } catch (_) {
       window.scrollTo(0, safeTop);
     }
   };
 
-  // 0. Initialize Lenis Smooth Scroll Engine (On-Demand RAF: zero idle CPU drain on laptops)
+  const isRealMouseWheel = (e) => {
+    if (!e || e.ctrlKey) return false;
+    if (e.deltaMode === 1 || e.deltaMode === 2) return true;
+    if (e.deltaX !== 0 && !e.shiftKey) return false;
+    const absY = Math.abs(e.deltaY || 0);
+    if (absY < 45) return false;
+    if (!Number.isInteger(e.deltaY)) return false;
+    if (typeof e.wheelDeltaY === 'number' && e.wheelDeltaY !== 0) {
+      return Math.abs(e.wheelDeltaY) % 120 === 0;
+    }
+    return absY >= 80 && (absY % 50 === 0 || absY % 40 === 0);
+  };
+
+  // 0. Initialize Lenis Smooth Scroll Engine (On-Demand RAF for discrete mouse wheels only)
   let lenis = window.__lenis || null;
-  let wakeLenis = () => {};
-  if (!lenis && typeof Lenis !== 'undefined' && typeof ResizeObserver !== 'undefined' && !prefersReducedMotion) {
+  let wakeLenis = () => { };
+  if (!lenis && typeof Lenis !== 'undefined' && typeof ResizeObserver !== 'undefined' && !shouldReduceMotion()) {
     try {
       lenis = new Lenis({
         lerp: 0.14,
@@ -40,10 +87,17 @@ function initShreeTech() {
         smoothWheel: true,
         syncTouch: false,
         autoRaf: false,
+        virtualScroll: (data) => {
+          const e = data && data.event;
+          if (e && e.type === 'wheel') {
+            return isRealMouseWheel(e);
+          }
+          return true;
+        },
       });
 
       // Prevent per-frame html.className mutations that trigger runtime CSS MutationObservers
-      lenis.updateClassName = function () {};
+      lenis.updateClassName = function () { };
       document.documentElement.classList.add('lenis');
 
       let lenisRafId = null;
@@ -53,13 +107,17 @@ function initShreeTech() {
         lenisRafId = null;
         if (!lenis || document.hidden) return;
         lenis.raf(time);
+        const atBottomSettled = typeof lenis.limit === 'number' && lenis.scroll >= lenis.limit - 0.5 && Math.abs(lenis.velocity || 0) < 0.05;
+        if (atBottomSettled) {
+          idleUntil = Math.min(idleUntil, time + 80);
+        }
         if ((lenis.animate && lenis.animate.isRunning) || lenis.isScrolling || time < idleUntil) {
           lenisRafId = requestAnimationFrame(tickLenis);
         }
       };
 
       wakeLenis = (holdMs = 450) => {
-        if (!lenis || document.hidden) return;
+        if (!lenis || document.hidden || shouldReduceMotion()) return;
         idleUntil = Math.max(idleUntil, performance.now() + holdMs);
         if (!lenisRafId) {
           lenisRafId = requestAnimationFrame(tickLenis);
@@ -73,14 +131,20 @@ function initShreeTech() {
         return rawScrollTo(...args);
       };
 
-      window.addEventListener('wheel', () => wakeLenis(600), { passive: true });
-      window.addEventListener('touchstart', () => {
-        if (lenis && lenis.animate && lenis.animate.isRunning) {
-          idleUntil = 0;
-          lenis.stop();
-          lenis.start();
+      window.addEventListener('wheel', (e) => {
+        if (isRealMouseWheel(e)) wakeLenis(600);
+      }, { passive: true });
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+          wakeLenis(300);
         }
       }, { passive: true });
+      window.addEventListener('pointerdown', (e) => {
+        if (e.clientX >= document.documentElement.clientWidth - 20) {
+          wakeLenis(350);
+        }
+      }, { passive: true });
+      window.addEventListener('hashchange', () => wakeLenis(600), { passive: true });
       window.addEventListener('resize', () => wakeLenis(300), { passive: true });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && lenisRafId) {
@@ -117,7 +181,9 @@ function initShreeTech() {
     });
   }
 
-  if ('IntersectionObserver' in window && revealElements.length > 0) {
+  if (shouldReduceMotion() || !('IntersectionObserver' in window) || revealElements.length === 0) {
+    revealAllNow();
+  } else {
     const revealObserver = new IntersectionObserver(
       (entries, observer) => {
         entries.forEach((entry) => {
@@ -128,13 +194,12 @@ function initShreeTech() {
         });
       },
       {
-        threshold: 0.01,
+        threshold: 0,
         rootMargin: '120px 0px 80px 0px',
       }
     );
 
     revealElements.forEach((el) => {
-      // Immediately reveal elements already inside or near the viewport
       const rect = el.getBoundingClientRect();
       if (rect.top < window.innerHeight + 150 && rect.bottom > -100) {
         el.setAttribute('data-revealed', 'true');
@@ -143,60 +208,60 @@ function initShreeTech() {
       }
     });
 
-    // Safety fallback: ensure cards are never stuck invisible if scrolling fast or on complex layouts
+    // Safety fallback: ensure cards are never stuck invisible
     setTimeout(revealAllNow, 500);
-  } else {
-    // Fallback for browsers without IntersectionObserver
-    revealAllNow();
   }
 
   // =========================================================================
-  // 2. DYNAMIC CURSOR SPOTLIGHT ON CARDS (RAF-THROTTLED, ZERO LAYOUT THRASH)
+  // 2. DYNAMIC CURSOR SPOTLIGHT ON CARDS (POINTER-AWARE, ZERO LAYOUT THRASH)
   // =========================================================================
-  if (hasFineHover() && !prefersReducedMotion) {
-    runSafe(() => {
-      const spotlightCards = document.querySelectorAll('.glass-card:not(.flip-card-front):not(.flip-card-back)');
-      spotlightCards.forEach((card) => {
-        let spotlight = card.querySelector('.card-spotlight-layer');
-        if (!spotlight) {
-          spotlight = document.createElement('div');
-          spotlight.className = 'card-spotlight-layer pointer-events-none absolute inset-0';
-          spotlight.style.position = 'absolute';
-          card.prepend(spotlight);
-        }
+  runSafe(() => {
+    const spotlightCards = document.querySelectorAll('.glass-card:not(.flip-card-front):not(.flip-card-back)');
+    spotlightCards.forEach((card) => {
+      let spotlight = card.querySelector('.card-spotlight-layer');
+      if (!spotlight) {
+        spotlight = document.createElement('div');
+        spotlight.className = 'card-spotlight-layer pointer-events-none absolute inset-0';
+        spotlight.style.position = 'absolute';
+        card.prepend(spotlight);
+      }
 
-        let cachedRect = null;
-        let rafPending = false;
-        let pointerX = 0;
-        let pointerY = 0;
+      let cachedRect = null;
+      let rafPending = false;
+      let pointerX = 0;
+      let pointerY = 0;
 
-        card.addEventListener('mouseenter', () => {
-          cachedRect = card.getBoundingClientRect();
-        }, { passive: true });
+      card.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch' || isLastPointerTouch() || shouldReduceMotion()) return;
+        cachedRect = card.getBoundingClientRect();
+      }, { passive: true });
 
-        card.addEventListener('mousemove', (e) => {
-          pointerX = e.clientX;
-          pointerY = e.clientY;
-          if (rafPending) return;
-          rafPending = true;
-          requestAnimationFrame(() => {
-            rafPending = false;
-            const rect = cachedRect || card.getBoundingClientRect();
-            cachedRect = rect;
-            const x = pointerX - rect.left;
-            const y = pointerY - rect.top;
-            spotlight.style.background = `radial-gradient(350px circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(255, 107, 0, 0.12), transparent 75%)`;
-            spotlight.style.opacity = '1';
-          });
-        }, { passive: true });
+      card.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || isLastPointerTouch() || shouldReduceMotion()) return;
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          if (isLastPointerTouch() || shouldReduceMotion()) return;
+          const rect = cachedRect || card.getBoundingClientRect();
+          cachedRect = rect;
+          const x = pointerX - rect.left;
+          const y = pointerY - rect.top;
+          spotlight.style.background = `radial-gradient(350px circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(255, 107, 0, 0.12), transparent 75%)`;
+          spotlight.style.opacity = '1';
+        });
+      }, { passive: true });
 
-        card.addEventListener('mouseleave', () => {
-          cachedRect = null;
-          spotlight.style.opacity = '0';
-        }, { passive: true });
-      });
+      const clearSpotlight = () => {
+        cachedRect = null;
+        spotlight.style.opacity = '0';
+      };
+      card.addEventListener('pointerleave', clearSpotlight, { passive: true });
+      card.addEventListener('pointercancel', clearSpotlight, { passive: true });
     });
-  }
+  });
 
   // =========================================================================
   // 3. HARDWARE-ACCELERATED 3D CARD FLIP ON CLICK / TOUCH
@@ -209,12 +274,11 @@ function initShreeTech() {
     let lastFlipToggle = 0;
 
     const toggleFlip = (e) => {
-      // Don't flip if user interacted with a link or button inside back card
       if (e.target.closest('a') || e.target.closest('button')) {
         return;
       }
       const now = performance.now();
-      if (now - lastFlipToggle < 400) return; // Prevent double-toggle from touchend + click or rapid bounce
+      if (now - lastFlipToggle < 400) return;
       lastFlipToggle = now;
 
       const inner = wrapper.querySelector('.flip-card-inner');
@@ -247,7 +311,8 @@ function initShreeTech() {
     }, { passive: true });
 
     wrapper.addEventListener('click', (e) => {
-      const isTouchTap = !hasFineHover() || window.innerWidth < 1024 || (performance.now() - lastTouchTime < 800);
+      const noHoverDevice = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+      const isTouchTap = isLastPointerTouch() || noHoverDevice || e.detail === 0 || (performance.now() - lastTouchTime < 800);
       if (!isTouchTap) return;
       toggleFlip(e);
     });
@@ -262,11 +327,11 @@ function initShreeTech() {
   ];
   const phraseEl = document.getElementById('hero-rotating-phrase');
   let isHeroInView = true;
-  if (phraseEl && !prefersReducedMotion) {
+  if (phraseEl) {
     let pIdx = 0;
     let phraseTimer = null;
     const runPhraseStep = () => {
-      if (document.hidden || !isHeroInView) return;
+      if (document.hidden || !isHeroInView || shouldPauseShowcase()) return;
       pIdx = (pIdx + 1) % rotatingPhrases.length;
       phraseEl.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease';
       phraseEl.style.opacity = '0';
@@ -278,9 +343,11 @@ function initShreeTech() {
         phraseEl.style.transform = 'translate3d(0, 0, 0)';
       }, 360);
     };
-    phraseTimer = setInterval(runPhraseStep, 3400);
+    if (!shouldPauseShowcase()) {
+      phraseTimer = setInterval(runPhraseStep, 3400);
+    }
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !phraseTimer) {
+      if (!document.hidden && !phraseTimer && !shouldPauseShowcase()) {
         phraseTimer = setInterval(runPhraseStep, 3400);
       } else if (document.hidden && phraseTimer) {
         clearInterval(phraseTimer);
@@ -297,6 +364,20 @@ function initShreeTech() {
   const mobileMenu = document.getElementById('mobile-menu');
   let lastHeaderScrollY = Math.max(0, window.scrollY || 0);
   let lastHeaderHidden = null;
+  let headerScrollAccum = 0;
+  let lastHeaderViewportW = window.innerWidth;
+  let lastHeaderViewportH = window.innerHeight;
+  let headerResizeCooldownUntil = 0;
+
+  window.addEventListener('resize', () => {
+    const nextW = window.innerWidth;
+    const nextH = window.innerHeight;
+    if (nextW === lastHeaderViewportW && nextH !== lastHeaderViewportH) {
+      headerResizeCooldownUntil = performance.now() + 350;
+    }
+    lastHeaderViewportW = nextW;
+    lastHeaderViewportH = nextH;
+  }, { passive: true });
 
   const setMobileMenuOpen = (open) => {
     if (!mobileMenu) return;
@@ -319,6 +400,7 @@ function initShreeTech() {
   const setHeaderHidden = (hidden) => {
     if (!header || hidden === lastHeaderHidden) return;
     lastHeaderHidden = hidden;
+    headerScrollAccum = 0;
     if (hidden) {
       header.setAttribute('data-nav-hidden', 'true');
       setMobileMenuOpen(false);
@@ -334,22 +416,40 @@ function initShreeTech() {
     if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
       setHeaderHidden(false);
       lastHeaderScrollY = y;
+      headerScrollAccum = 0;
+      return;
+    }
+
+    if (performance.now() < headerResizeCooldownUntil) {
+      lastHeaderScrollY = y;
       return;
     }
 
     const delta = y - lastHeaderScrollY;
+    lastHeaderScrollY = y;
+
     if (y <= 40) {
-      // Always visible at the top of the page
+      headerScrollAccum = 0;
       setHeaderHidden(false);
-      lastHeaderScrollY = y;
-    } else if (delta > 4) {
-      // Scrolling down -> hide navbar
+      return;
+    }
+
+    // Freeze hide/show near the document bottom to avoid iOS/Android rubber-band toggle jitter
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (maxScroll > 120 && y >= maxScroll - 24) {
+      return;
+    }
+
+    if ((delta > 0 && headerScrollAccum < 0) || (delta < 0 && headerScrollAccum > 0)) {
+      headerScrollAccum = delta;
+    } else {
+      headerScrollAccum += delta;
+    }
+
+    if (headerScrollAccum > 18) {
       setHeaderHidden(true);
-      lastHeaderScrollY = y;
-    } else if (delta < -4) {
-      // Scrolling up -> show navbar
+    } else if (headerScrollAccum < -14) {
       setHeaderHidden(false);
-      lastHeaderScrollY = y;
     }
   };
   updateHeaderScroll();
@@ -410,7 +510,7 @@ function initShreeTech() {
 
     const stepDrift = () => {
       driftRafId = null;
-      if (!isVisible || prefersReducedMotion || document.hidden || isMobileTrack()) return;
+      if (!isVisible || shouldPauseShowcase() || document.hidden || isMobileTrack()) return;
       if (!isHovered && !isInteracting && testTrack) {
         virtualScrollLeft += 0.85;
         if (cachedHalfScrollWidth > 0 && virtualScrollLeft >= cachedHalfScrollWidth) {
@@ -422,12 +522,12 @@ function initShreeTech() {
     };
 
     const startDrift = () => {
-      if (prefersReducedMotion || !isVisible || document.hidden) return;
+      if (shouldPauseShowcase() || !isVisible || document.hidden) return;
       if (isMobileTrack()) {
         stopDrift();
         if (!mobileSlideTimer) {
           mobileSlideTimer = setInterval(() => {
-            if (isVisible && !document.hidden && !isHovered && !isInteracting && isMobileTrack()) {
+            if (isVisible && !document.hidden && !isHovered && !isInteracting && isMobileTrack() && !shouldPauseShowcase()) {
               nudgeTrack('right', true);
             }
           }, 5000);
@@ -468,16 +568,31 @@ function initShreeTech() {
     });
 
     const testSection = document.getElementById('testimonials');
+    const syncTestimonialsVisibility = () => {
+      if (!testSection) return;
+      const r = testSection.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      const nextVis = r.width > 0 && r.top < vh + 140 && r.bottom > -140;
+      if (nextVis !== isVisible) {
+        isVisible = nextVis;
+        if (isVisible) startDrift();
+        else stopDrift();
+      }
+    };
     if ('IntersectionObserver' in window && testSection) {
       const io = new IntersectionObserver((entries) => {
-        isVisible = entries[0].isIntersecting;
+        const latest = entries[entries.length - 1];
+        isVisible = latest.isIntersecting;
         if (isVisible) {
           startDrift();
         } else {
           stopDrift();
         }
-      }, { rootMargin: '100px' });
+      }, { threshold: 0, rootMargin: '120px 0px' });
       io.observe(testSection);
+      window.addEventListener('scroll', syncTestimonialsVisibility, { passive: true });
+      window.addEventListener('hashchange', () => setTimeout(syncTestimonialsVisibility, 400), { passive: true });
+      setTimeout(syncTestimonialsVisibility, 450);
     } else {
       isVisible = true;
       startDrift();
@@ -524,15 +639,16 @@ function initShreeTech() {
   }
 
   // =========================================================================
-  // 8. STAT COUNTER ANIMATION WITH CUBIC EASING (FROM About.tsx)
+  // 8. STAT COUNTER ANIMATION WITH CUBIC EASING & SCROLL FALLBACK
   // =========================================================================
   const statNumbers = document.querySelectorAll('.stat-counter-number');
+  let checkStatCountersVisible = () => { };
   if (statNumbers.length > 0) {
     const animateStatEl = (el) => {
       if (el.getAttribute('data-counted') === 'true') return;
       el.setAttribute('data-counted', 'true');
       const target = parseInt(el.getAttribute('data-target') || '0', 10);
-      if (prefersReducedMotion) {
+      if (shouldReduceMotion()) {
         el.textContent = target;
         return;
       }
@@ -553,6 +669,25 @@ function initShreeTech() {
       }, stepTime);
     };
 
+    let allStatsCounted = false;
+    checkStatCountersVisible = () => {
+      if (allStatsCounted) return;
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      let remaining = 0;
+      statNumbers.forEach((num) => {
+        if (num.getAttribute('data-counted') === 'true') return;
+        const rect = num.getBoundingClientRect();
+        if (rect.top < vh + 80) {
+          animateStatEl(num);
+        } else {
+          remaining++;
+        }
+      });
+      if (remaining === 0) {
+        allStatsCounted = true;
+      }
+    };
+
     if ('IntersectionObserver' in window) {
       const statObserver = new IntersectionObserver((entries, obs) => {
         entries.forEach((entry) => {
@@ -561,11 +696,11 @@ function initShreeTech() {
             obs.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.05, rootMargin: '80px 0px' });
+      }, { threshold: 0, rootMargin: '80px 0px' });
 
       statNumbers.forEach((num) => {
         const rect = num.getBoundingClientRect();
-        if (rect.top < window.innerHeight + 80 && rect.bottom > 0) {
+        if (rect.top < window.innerHeight + 80) {
           animateStatEl(num);
         } else {
           statObserver.observe(num);
@@ -574,6 +709,11 @@ function initShreeTech() {
     } else {
       statNumbers.forEach(animateStatEl);
     }
+
+    // Safety fallback so stat counters never remain at 0 after fast scroll or reduced-motion toggle
+    setTimeout(() => {
+      checkStatCountersVisible();
+    }, 1800);
   }
 
   // =========================================================================
@@ -678,8 +818,9 @@ function initShreeTech() {
   function syncTrackBounds() {
     if (!pinTrack) return;
     cachedTrackTop = pinTrack.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
-    cachedTrackMaxScroll = Math.max(0, pinTrack.offsetHeight - window.innerHeight);
-    cachedTravelDistance = Math.max(window.innerHeight * 0.95, 620);
+    const stageHeight = (pinStage && pinStage.offsetHeight) || window.innerHeight;
+    cachedTrackMaxScroll = Math.max(0, pinTrack.offsetHeight - stageHeight);
+    cachedTravelDistance = Math.max(stageHeight * 0.95, 620);
   }
 
   function updateTrackHeight() {
@@ -695,8 +836,9 @@ function initShreeTech() {
         };
       });
     const count = visibleStackItems.length;
+    const supportsSvh = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('height', '100svh');
     if (count <= 1) {
-      pinTrack.style.height = '100vh';
+      pinTrack.style.height = supportsSvh ? '100svh' : '100vh';
       cachedIntroEnd = 0;
       cachedAnimEnd = 1;
     } else {
@@ -708,7 +850,9 @@ function initShreeTech() {
       const totalScrollTravel = introPad + (count - 1) * scrollPerCard + outroHold;
       cachedIntroEnd = introPad / totalScrollTravel;
       cachedAnimEnd = (totalScrollTravel - outroHold) / totalScrollTravel;
-      pinTrack.style.height = `${window.innerHeight + totalScrollTravel}px`;
+      pinTrack.style.height = supportsSvh
+        ? `calc(100svh + ${totalScrollTravel}px)`
+        : `${window.innerHeight + totalScrollTravel}px`;
     }
     if (deckContainer) {
       deckContainer.style.transform = 'translate3d(0, 0, 0)';
@@ -859,16 +1003,21 @@ function initShreeTech() {
       if (window.innerWidth !== lastTrackWidth) {
         lastTrackWidth = window.innerWidth;
         updateTrackHeight();
-      } else {
-        syncTrackBounds();
+        updateStackingCards(true);
       }
-      updateStackingCards(true);
+    }, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        lastTrackWidth = window.innerWidth;
+        updateTrackHeight();
+        updateStackingCards(true);
+      }, 150);
     }, { passive: true });
     window.addEventListener('load', () => {
       syncTrackBounds();
       updateStackingCards(true);
       document.querySelectorAll('.stacking-card-item img').forEach((img) => {
-        if (typeof img.decode === 'function') img.decode().catch(() => {});
+        if (typeof img.decode === 'function') img.decode().catch(() => { });
       });
     }, { passive: true });
     if ('ResizeObserver' in window) {
@@ -997,45 +1146,48 @@ function initShreeTech() {
   }
 
   // =========================================================================
-  // 11. MAGNETIC BUTTONS (RAF-THROTTLED WITH CACHED RECT)
+  // 11. MAGNETIC BUTTONS (POINTER-AWARE, RAF-THROTTLED WITH CACHED RECT)
   // =========================================================================
   const magneticButtons = document.querySelectorAll('.glass-btn-primary, .glass-btn-secondary');
-  if (hasFineHover() && !prefersReducedMotion) {
-    runSafe(() => {
-      magneticButtons.forEach((btn) => {
-        let btnRect = null;
-        let btnRaf = false;
-        let lastX = 0;
-        let lastY = 0;
+  runSafe(() => {
+    magneticButtons.forEach((btn) => {
+      let btnRect = null;
+      let btnRaf = false;
+      let lastX = 0;
+      let lastY = 0;
 
-        btn.addEventListener('mouseenter', () => {
-          btnRect = btn.getBoundingClientRect();
-          btn.style.transition = 'none';
-        }, { passive: true });
+      btn.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch' || isLastPointerTouch() || shouldReduceMotion()) return;
+        btnRect = btn.getBoundingClientRect();
+        btn.style.transition = 'none';
+      }, { passive: true });
 
-        btn.addEventListener('mousemove', (e) => {
-          lastX = e.clientX;
-          lastY = e.clientY;
-          if (btnRaf) return;
-          btnRaf = true;
-          requestAnimationFrame(() => {
-            btnRaf = false;
-            const rect = btnRect || btn.getBoundingClientRect();
-            btnRect = rect;
-            const x = lastX - rect.left - rect.width / 2;
-            const y = lastY - rect.top - rect.height / 2;
-            btn.style.transform = `translate3d(${(x * 0.15).toFixed(1)}px, ${(y * 0.15).toFixed(1)}px, 0)`;
-          });
-        }, { passive: true });
+      btn.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || isLastPointerTouch() || shouldReduceMotion()) return;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (btnRaf) return;
+        btnRaf = true;
+        requestAnimationFrame(() => {
+          btnRaf = false;
+          if (isLastPointerTouch() || shouldReduceMotion()) return;
+          const rect = btnRect || btn.getBoundingClientRect();
+          btnRect = rect;
+          const x = lastX - rect.left - rect.width / 2;
+          const y = lastY - rect.top - rect.height / 2;
+          btn.style.transform = `translate3d(${(x * 0.15).toFixed(1)}px, ${(y * 0.15).toFixed(1)}px, 0)`;
+        });
+      }, { passive: true });
 
-        btn.addEventListener('mouseleave', () => {
-          btnRect = null;
-          btn.style.transform = '';
-          btn.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
-        }, { passive: true });
-      });
+      const resetMagnet = () => {
+        btnRect = null;
+        btn.style.transform = '';
+        btn.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+      };
+      btn.addEventListener('pointerleave', resetMagnet, { passive: true });
+      btn.addEventListener('pointercancel', resetMagnet, { passive: true });
     });
-  }
+  });
 
   // =========================================================================
   // 12. SHARED FORM VALIDATION, 10-DIGIT MASKING & REAL SMTP SUBMISSION
@@ -1322,6 +1474,7 @@ function initShreeTech() {
             dialog.classList.add('scale-100');
           }
           resumeSuccessModal.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
           if (lenis) lenis.stop();
         }
       },
@@ -1464,7 +1617,7 @@ function initShreeTech() {
         // Scroll to target with offset for sticky navbar
         const navOffset = 80;
         const targetTop = target.getBoundingClientRect().top + window.pageYOffset - navOffset;
-        if (lenis) {
+        if (lenis && !shouldReduceMotion()) {
           lenis.scrollTo(target, { offset: -navOffset, duration: 1.0 });
         } else {
           smoothScrollToY(targetTop);
@@ -1490,7 +1643,7 @@ function initShreeTech() {
       if (initialTarget) {
         const navOffset = 80;
         const targetTop = initialTarget.getBoundingClientRect().top + window.pageYOffset - navOffset;
-        if (lenis) {
+        if (lenis && !shouldReduceMotion()) {
           lenis.scrollTo(initialTarget, { offset: -navOffset, duration: 1.0 });
         } else {
           smoothScrollToY(targetTop);
@@ -1505,32 +1658,61 @@ function initShreeTech() {
 
   // Pause off-screen continuous CSS animations (hero orbit & tech marquee) to keep scrolling 60FPS
   // Using data attributes instead of inline animationPlayState preserves CSS :hover pause rules!
-  if ('IntersectionObserver' in window && !prefersReducedMotion) {
-    const heroSection = document.getElementById('home');
-    if (heroSection) {
+  const heroSectionEl = document.getElementById('home');
+  const techSectionEl = document.getElementById('technologies');
+  const syncShowcaseVisibility = () => {
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const paused = shouldPauseShowcase();
+    if (heroSectionEl) {
+      const r = heroSectionEl.getBoundingClientRect();
+      const visible = r.width > 0 && r.top < vh + 250 && r.bottom > -250;
+      isHeroInView = visible;
+      if (visible && !paused) {
+        heroSectionEl.removeAttribute('data-orbit-offscreen');
+      } else {
+        heroSectionEl.setAttribute('data-orbit-offscreen', 'true');
+      }
+    }
+    if (techSectionEl) {
+      const r = techSectionEl.getBoundingClientRect();
+      const visible = r.width > 0 && r.top < vh + 250 && r.bottom > -250;
+      if (visible && !paused) {
+        techSectionEl.removeAttribute('data-tech-offscreen');
+      } else {
+        techSectionEl.setAttribute('data-tech-offscreen', 'true');
+      }
+    }
+  };
+
+  if ('IntersectionObserver' in window) {
+    if (heroSectionEl) {
       const heroObs = new IntersectionObserver((entries) => {
-        isHeroInView = entries[0].isIntersecting;
-        if (isHeroInView) {
-          heroSection.removeAttribute('data-orbit-offscreen');
+        const latest = entries[entries.length - 1];
+        isHeroInView = latest.isIntersecting;
+        if (isHeroInView && !shouldPauseShowcase()) {
+          heroSectionEl.removeAttribute('data-orbit-offscreen');
         } else {
-          heroSection.setAttribute('data-orbit-offscreen', 'true');
+          heroSectionEl.setAttribute('data-orbit-offscreen', 'true');
         }
-      }, { rootMargin: '250px 0px' });
-      heroObs.observe(heroSection);
+      }, { threshold: 0, rootMargin: '250px 0px' });
+      heroObs.observe(heroSectionEl);
     }
 
-    const techSection = document.getElementById('technologies');
-    if (techSection) {
+    if (techSectionEl) {
       const techObs = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting) {
-          techSection.removeAttribute('data-tech-offscreen');
+        const latest = entries[entries.length - 1];
+        if (latest.isIntersecting && !shouldPauseShowcase()) {
+          techSectionEl.removeAttribute('data-tech-offscreen');
         } else {
-          techSection.setAttribute('data-tech-offscreen', 'true');
+          techSectionEl.setAttribute('data-tech-offscreen', 'true');
         }
-      }, { rootMargin: '250px 0px' });
-      techObs.observe(techSection);
+      }, { threshold: 0, rootMargin: '250px 0px' });
+      techObs.observe(techSectionEl);
     }
   }
+  syncShowcaseVisibility();
+  window.addEventListener('hashchange', () => setTimeout(syncShowcaseVisibility, 400), { passive: true });
+  setTimeout(syncShowcaseVisibility, 450);
 
   // Unified Scroll Sync across Lenis Smooth Wheel AND Native Scrollbar/Keyboard/Touchpad Scrolls
   let lastSyncedY = -1;
@@ -1540,10 +1722,11 @@ function initShreeTech() {
     if (Math.abs(y - lastSyncedY) < 0.25) return;
     lastSyncedY = y;
     updateHeaderScroll(y);
+    checkStatCountersVisible();
     if (pinTrack) {
       updateStackingCards(false, y);
     }
-    if (isSinglePageApp) {
+    if (isSinglePageApp && window.innerWidth >= 1024) {
       evaluateScrollSpy(y);
     }
   };

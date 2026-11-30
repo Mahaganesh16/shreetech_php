@@ -13,8 +13,6 @@
   -webkit-user-select: none;
   touch-action: pan-y;
   overflow: visible;
-  perspective: 1200px;
-  contain: layout paint;
 }
 
 .orbit-container[data-draggable] {
@@ -53,7 +51,8 @@
   transform-origin: center center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  will-change: transform, opacity;
+  contain: style;
+  will-change: transform;
   pointer-events: auto;
   cursor: pointer;
 }
@@ -71,12 +70,31 @@
   transform-origin: center center;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .orbit-item-inner {
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+/* Pseudo-element active aura glow animates opacity only (no box-shadow repaint) */
+.orbit-item-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  box-shadow:
+    0 24px 60px -12px rgba(15, 23, 42, 0.14),
+    0 0 35px rgba(255, 107, 0, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: -1;
+}
+
+.orbit-item[data-active="true"] .orbit-item-inner::before {
+  opacity: 1;
+}
+
+@media (any-hover: hover) {
+  html:not([data-last-pointer="touch"]) .orbit-item-inner {
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .orbit-item:not([data-active="true"]):hover .orbit-item-inner {
+  html:not([data-last-pointer="touch"]) .orbit-container:not([data-dragging="true"]):not([data-orbit-moving="true"]) .orbit-item:not([data-active="true"]):hover .orbit-item-inner {
     transform: scale(1.06);
   }
 }
@@ -88,29 +106,16 @@
   position: relative;
   border-radius: 1.75rem;
   border: 2px solid #F1E6EE;
-  background: rgba(255, 255, 255, 0.97) !important;
+  background: #ffffff !important;
   box-shadow: 0 14px 36px -6px rgba(15, 23, 42, 0.1) !important;
   overflow: hidden;
   box-sizing: border-box;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition: border-color 0.35s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .orbit-item:not([data-active="true"]):hover .orbit-service-card {
-    border-color: #C01858 !important;
-    box-shadow: 0 18px 42px -6px rgba(192, 24, 88, 0.24) !important;
-  }
 }
 
 .orbit-item[data-active="true"] .orbit-service-card {
   border-radius: 1.75rem;
   border-color: #F1E6EE !important;
   background: #ffffff !important;
-  box-shadow:
-    0 24px 60px -12px rgba(15, 23, 42, 0.14),
-    0 0 35px rgba(255, 107, 0, 0.14) !important;
 }
 
 /* Unified Service Content View (Always Visible; Pure GPU Scale Small <-> Big) */
@@ -130,6 +135,7 @@
 
 .card-ambient-glows {
   opacity: 0;
+  transition: opacity 0.35s ease;
 }
 
 /* Fallback pointer-event defaults for static SSR before JS hydrates */
@@ -157,16 +163,35 @@
 
 @media (max-width: 640px) {
   .orbit-container {
-    min-height: 550px;
-    height: 575px;
+    min-height: 545px;
+    height: 555px;
   }
 
   .orbit-item {
-    width: min(350px, calc(100vw - 24px));
-    height: 408px;
+    width: min(336px, calc(100% - 8px));
+    height: 390px;
+  }
+
+  .orbit-service-card {
+    box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .orbit-item-inner::before {
+    box-shadow:
+      0 14px 32px -8px rgba(15, 23, 42, 0.12),
+      0 0 18px rgba(255, 107, 0, 0.11);
+  }
+
+  .card-ambient-glows {
+    display: none;
+  }
+
+  .orbit-service-card .glass-pill,
+  .orbit-service-card button {
+    box-shadow: none !important;
   }
 
   .card-full-view {
-    padding: 0.95rem 1.05rem;
+    padding: 0.9rem 1rem;
   }
 }

@@ -109,11 +109,13 @@ require_once __DIR__ . '/includes/header.php';
 <!-- =========================================================================
      1. HERO SECTION (#home)
      ========================================================================= -->
-<section id="home" class="relative pt-20 pb-10 sm:pt-24 sm:pb-10 md:pt-28 md:pb-12 overflow-hidden flex items-center scroll-mt-24">
-  <!-- Subtle Ambient Corner Blooms (Radial gradient -> zero GPU blur raster cost) -->
-  <div class="absolute top-1/4 -left-32 w-[38rem] h-[38rem] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(255, 107, 0, 0.07) 0%, transparent 70%);"></div>
-  <div class="absolute top-1/3 -right-32 w-[42rem] h-[42rem] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(192, 24, 88, 0.06) 0%, transparent 70%);"></div>
-  <div class="absolute bottom-10 left-1/3 w-[34rem] h-[34rem] rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 70%);"></div>
+<section id="home" class="relative z-10 pt-20 pb-10 sm:pt-24 sm:pb-10 md:pt-28 md:pb-12 overflow-x-clip overflow-y-visible flex items-center scroll-mt-24">
+  <!-- Subtle Ambient Corner Blooms (Clipped inside zero-layout layer so vertical shadows never clip) -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+    <div class="absolute top-1/4 -left-32 w-[38rem] h-[38rem] rounded-full" style="background: radial-gradient(circle, rgba(255, 107, 0, 0.07) 0%, transparent 70%);"></div>
+    <div class="absolute top-1/3 -right-32 w-[42rem] h-[42rem] rounded-full" style="background: radial-gradient(circle, rgba(192, 24, 88, 0.06) 0%, transparent 70%);"></div>
+    <div class="absolute bottom-10 left-1/3 w-[34rem] h-[34rem] rounded-full" style="background: radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 70%);"></div>
+  </div>
 
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 items-center">
@@ -167,7 +169,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="lg:col-span-5 relative flex items-center justify-center lg:justify-end min-h-[300px] sm:min-h-[400px] lg:min-h-[480px] lg:translate-x-2 xl:translate-x-4">
         
         <!-- Shared Single Center Anchor -->
-        <div class="hero-orbit-stage relative w-[280px] h-[280px] sm:w-[350px] sm:h-[350px] lg:w-[390px] lg:h-[390px] xl:w-[420px] xl:h-[420px] flex items-center justify-center">
+        <div class="hero-orbit-stage relative w-[256px] h-[256px] min-[375px]:w-[280px] min-[375px]:h-[280px] sm:w-[350px] sm:h-[350px] lg:w-[390px] lg:h-[390px] xl:w-[420px] xl:h-[420px] flex items-center justify-center">
           
           <!-- Ambient warm glowing power core behind visual -->
           <div
@@ -194,16 +196,16 @@ require_once __DIR__ . '/includes/header.php';
           <div class="absolute inset-0 rounded-full pointer-events-none animate-comet-orbit">
             <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
               <div class="w-3.5 h-3.5 rounded-full bg-gradient-to-r from-orange-400 to-rose-500 shadow-[0_0_16px_5px_rgba(255,107,0,0.85)] animate-pulse"></div>
-              <div class="absolute w-12 h-1.5 rounded-full bg-gradient-to-l from-orange-500/80 to-transparent blur-[1.5px] -left-10"></div>
+              <div class="absolute w-12 h-1.5 rounded-full opacity-80 -left-10" style="background: linear-gradient(270deg, rgba(255, 107, 0, 0.78) 0%, rgba(255, 107, 0, 0.28) 55%, transparent 100%);"></div>
             </div>
 
             <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 flex items-center justify-center">
               <div class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-rose-400 to-purple-500 shadow-[0_0_14px_4px_rgba(244,63,94,0.75)] animate-pulse"></div>
-              <div class="absolute w-9 h-1 rounded-full bg-gradient-to-l from-purple-500/70 to-transparent blur-[1.5px] -left-7"></div>
+              <div class="absolute w-9 h-1 rounded-full opacity-75 -left-7" style="background: linear-gradient(270deg, rgba(168, 85, 247, 0.72) 0%, rgba(168, 85, 247, 0.25) 55%, transparent 100%);"></div>
             </div>
           </div>
 
-          <!-- 6. Orbiting Rotating Container (Smooth 360° Circular Orbit for Tech Badges) -->
+          <!-- 6. Orbiting Rotating Container (Smooth 360° Concentric GPU Circular Orbit for Tech Badges) -->
           <div class="orbit-spin-track absolute inset-0 pointer-events-none animate-orbit-spin">
             <?php
             $heroTools = [
@@ -216,23 +218,27 @@ require_once __DIR__ . '/includes/header.php';
               ['name' => 'Flutter', 'icon' => 'FlutterLogo'],
               ['name' => 'Firebase', 'icon' => 'FirebaseLogo'],
             ];
+            $toolCount = count($heroTools);
             foreach ($heroTools as $hIdx => $tool):
-              $angle = ($hIdx / count($heroTools)) * (2 * M_PI) - (M_PI / 2);
-              $xPercent = 50 + 50 * cos($angle);
-              $yPercent = 50 + 50 * sin($angle);
+              $angleDeg = round(($hIdx / $toolCount) * 360, 2);
             ?>
               <div
-                class="orbit-tech-node absolute pointer-events-auto"
-                style="left: <?php echo round($xPercent, 2); ?>%; top: <?php echo round($yPercent, 2); ?>%; transform: translate(-50%, -50%);"
+                class="orbit-arm absolute inset-0 pointer-events-none"
+                style="-webkit-transform: rotate(<?php echo $angleDeg; ?>deg) translateZ(0); transform: rotate(<?php echo $angleDeg; ?>deg) translateZ(0);"
               >
-                <div class="animate-orbit-counter group relative">
-                  <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/95 border border-white/90 shadow-[0_6px_18px_rgba(15,23,42,0.1),inset_0_1px_2px_rgba(255,255,255,0.95)] flex items-center justify-center p-2 cursor-pointer hover:border-orange-400/80 hover:shadow-[0_10px_25px_rgba(255,107,0,0.35)] hover:scale-125 transition-all duration-300">
-                    <span class="absolute -inset-0.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-orange-400/20 to-rose-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></span>
-                    <?php echo renderTechLogo($tool['icon'], 'relative z-10 w-5 h-5 sm:w-6 sm:h-6 object-contain'); ?>
+                <div
+                  class="orbit-tech-node absolute left-1/2 top-0 pointer-events-auto"
+                  style="-webkit-transform: translate3d(-50%, -50%, 0) rotate(<?php echo -$angleDeg; ?>deg); transform: translate3d(-50%, -50%, 0) rotate(<?php echo -$angleDeg; ?>deg);"
+                >
+                  <div class="animate-orbit-counter group relative">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/95 border border-white/90 shadow-[0_6px_18px_rgba(15,23,42,0.1),inset_0_1px_2px_rgba(255,255,255,0.95)] flex items-center justify-center p-2 cursor-pointer hover:border-orange-400/80 hover:shadow-[0_10px_25px_rgba(255,107,0,0.35)] hover:scale-125 transition-all duration-300">
+                      <span class="absolute -inset-0.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-orange-400/20 to-rose-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                      <?php echo renderTechLogo($tool['icon'], 'relative z-10 w-5 h-5 sm:w-6 sm:h-6 object-contain'); ?>
+                    </div>
+                    <span class="hidden sm:block absolute -bottom-7 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-slate-900/90 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md pointer-events-none whitespace-nowrap shadow-md z-50">
+                      <?php echo htmlspecialchars($tool['name']); ?>
+                    </span>
                   </div>
-                  <span class="absolute -bottom-7 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-slate-900/90 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md pointer-events-none whitespace-nowrap shadow-md z-50">
-                    <?php echo htmlspecialchars($tool['name']); ?>
-                  </span>
                 </div>
               </div>
             <?php endforeach; ?>
@@ -245,7 +251,7 @@ require_once __DIR__ . '/includes/header.php';
               style="background: radial-gradient(circle, rgba(255, 107, 0, 0.22) 0%, rgba(244, 63, 94, 0.14) 45%, transparent 72%);"
             ></div>
 
-            <div class="absolute -left-12 -top-4 w-[92%] h-[92%] pointer-events-none opacity-20 filter blur-[0.5px]">
+            <div class="hidden md:block absolute -left-12 -top-4 w-[92%] h-[92%] pointer-events-none opacity-20 filter blur-[0.5px]">
               <img src="images/phoenix-hero.webp" alt="" decoding="async" class="w-full h-full object-contain" style="filter: hue-rotate(270deg) saturate(1.8) opacity(0.35);">
             </div>
 
@@ -302,7 +308,7 @@ require_once __DIR__ . '/includes/header.php';
                 foreach ($feathers as $fIdx => $f):
                 ?>
                   <div
-                    class="absolute flex items-center justify-center filter drop-shadow-[0_0_6px_rgba(255,180,60,0.75)] animate-falling-feather"
+                    class="absolute flex items-center justify-center animate-falling-feather"
                     style="
                       left: <?php echo $f['x']; ?>;
                       top: 4%;
@@ -341,7 +347,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- =========================================================================
      2. ABOUT SHREE TECH SECTION (#about)
      ========================================================================= -->
-<section id="about" class="relative pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-10 bg-transparent overflow-hidden scroll-mt-24">
+<section id="about" class="relative z-10 pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-10 bg-transparent overflow-x-clip overflow-y-visible scroll-mt-24">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-center">
       
@@ -363,23 +369,6 @@ require_once __DIR__ . '/includes/header.php';
         <p class="about-story-para text-base text-[#334155] leading-relaxed font-medium font-body">
           We are a skilled team of professionals, having more than 15 years of experience in Web and Mobile Application Development. We have 40+ employees with Business Analyst, Designer, Developers & DevOps team and are ready to take up new projects any time and we assure we meet the right deadlines with high quality.
         </p>
-
-        <!-- Core Achievements -->
-        <div class="glass-card p-6 rounded-3xl space-y-4 border border-[#F1E6EE]">
-          <?php
-          $achievements = [
-              'Full-stack engineering capabilities from concept through multi-cloud deployment',
-              'Strict adherence to Domain-Driven Design, clean architecture, and automated testing',
-              'Transparent agile communication with direct access to senior developers',
-              'Guaranteed response SLAs and dedicated ongoing maintenance support'
-          ];
-          foreach ($achievements as $ach): ?>
-            <div class="flex items-start gap-3">
-              <i data-lucide="check-circle-2" class="w-5 h-5 text-[#FF6B00] shrink-0 mt-0.5"></i>
-              <span class="text-[15px] sm:text-base text-[#0F172A] font-semibold font-body leading-snug"><?php echo htmlspecialchars($ach); ?></span>
-            </div>
-          <?php endforeach; ?>
-        </div>
 
         <div class="about-cta-row pt-2">
           <a
@@ -453,7 +442,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- =========================================================================
      4. WHY CHOOSE US SECTION (#why-us)
      ========================================================================= -->
-<section id="why-us" class="relative pt-[5.75rem] pb-12 sm:pt-8 sm:pb-14 md:pt-8 md:pb-14 bg-transparent overflow-hidden scroll-mt-24">
+<section id="why-us" class="relative z-10 pt-[5.75rem] pb-12 sm:pt-8 sm:pb-14 md:pt-8 md:pb-14 bg-transparent overflow-x-clip overflow-y-visible scroll-mt-24">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="mb-6 sm:mb-8">
       <div class="glass-pill inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-[#8B5CF6] mb-3">
@@ -555,7 +544,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- =========================================================================
      5. ENGINEERING SERVICES SECTION (#services)
      ========================================================================= -->
-<section id="services" class="relative pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-10 bg-transparent overflow-hidden scroll-mt-24">
+<section id="services" class="relative z-10 pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-10 bg-transparent overflow-x-clip overflow-y-visible scroll-mt-24">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     
     <!-- Section Header -->
@@ -604,7 +593,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php echo $idx === 0 ? 'data-active="true"' : ''; ?>
           >
             <div class="orbit-item-inner">
-              <div class="orbit-service-card group-hover:border-[#C01858]">
+              <div class="orbit-service-card">
                 
                 <!-- Ambient Glows (Smoothly visible when active featured card) -->
                 <div class="card-ambient-glows pointer-events-none">
@@ -678,7 +667,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- =========================================================================
      4. CORE TECHNOLOGY STACK SECTION (#technologies)
      ========================================================================= -->
-<section id="technologies" class="relative pt-[5.75rem] pb-8 sm:pt-8 sm:pb-8 md:pt-8 md:pb-8 bg-transparent overflow-hidden scroll-mt-24">
+<section id="technologies" class="relative z-10 pt-[5.75rem] pb-8 sm:pt-8 sm:pb-8 md:pt-8 md:pb-8 bg-transparent overflow-x-clip overflow-y-visible scroll-mt-24">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     
     <!-- Section Header -->
@@ -919,7 +908,7 @@ require_once __DIR__ . '/includes/header.php';
   <div id="projects-pin-track" class="relative w-full">
     
     <!-- STICKY VIEWPORT STAGE (PERFECT FULL-VIEW ALIGNMENT: ZERO CLIPPING & SAFE NAVBAR CLEARANCE) -->
-    <div id="projects-pin-stage" class="sticky top-0 w-full min-h-screen flex flex-col justify-start items-center overflow-hidden pt-14 sm:pt-20 pb-3 sm:pb-4 px-4 sm:px-6 lg:px-8">
+    <div id="projects-pin-stage" class="sticky top-0 w-full flex flex-col justify-start items-center overflow-x-clip overflow-y-visible pt-14 sm:pt-20 pb-6 sm:pb-8 px-4 sm:px-6 lg:px-8">
       
       <!-- Section Header (Cleanly Spaced Below Floating Navbar) -->
       <div class="projects-header-wrapper w-full max-w-5xl mx-auto flex flex-col items-center text-center mb-6 sm:mb-7 md:mb-8 shrink-0">
@@ -1076,7 +1065,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- =========================================================================
      8. CLIENT TESTIMONIALS SECTION (#testimonials)
      ========================================================================= -->
-<section id="testimonials" class="relative pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-10 bg-transparent overflow-hidden scroll-mt-24">
+<section id="testimonials" class="relative z-10 pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-10 bg-transparent overflow-x-clip overflow-y-visible scroll-mt-24">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     
     <div class="text-center mb-6 sm:mb-8">
@@ -1093,13 +1082,13 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Testimonials Scrollable Row -->
-    <div class="relative w-full overflow-hidden py-4">
+    <div class="relative w-full overflow-x-clip overflow-y-visible py-4">
       <div class="hidden sm:block pointer-events-none absolute left-0 inset-y-0 sm:w-20 bg-gradient-to-r from-white via-white/75 to-transparent z-20"></div>
       <div class="hidden sm:block pointer-events-none absolute right-0 inset-y-0 sm:w-20 bg-gradient-to-l from-white via-white/75 to-transparent z-20"></div>
 
       <div
         id="testimonials-track"
-        class="flex w-full overflow-x-auto no-scrollbar gap-4 sm:gap-7 select-none py-2 px-0 sm:px-4 snap-x snap-mandatory sm:snap-none"
+        class="flex w-full overflow-x-auto no-scrollbar gap-4 sm:gap-7 select-none py-6 px-0 sm:px-4 snap-x snap-mandatory sm:snap-none"
       >
         <?php foreach ($marqueeTestimonials as $t): ?>
           <div class="testimonial-flip-card w-full sm:w-[440px] h-[295px] sm:h-[280px] shrink-0 snap-center flip-card-wrapper group cursor-pointer select-none">
@@ -1221,7 +1210,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- =========================================================================
      9. CONTACT & CONSULTATION SECTION (#contact)
      ========================================================================= -->
-<section id="contact" class="relative pt-[5.75rem] pb-12 sm:pt-8 sm:pb-10 md:pt-8 md:pb-12 bg-transparent overflow-hidden scroll-mt-24">
+<section id="contact" class="relative z-10 pt-[5.75rem] pb-16 sm:pt-8 sm:pb-16 md:pt-8 md:pb-20 bg-transparent overflow-x-clip overflow-y-visible scroll-mt-24">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-start">
       
@@ -1565,7 +1554,7 @@ require_once __DIR__ . '/includes/header.php';
      10. CASE STUDY DETAIL MODAL (FOR PROJECT CARDS)
      ========================================================================= -->
 <div id="project-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md">
-  <div class="modal-dialog-box relative w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 rounded-3xl bg-white border border-[#F1E6EE] shadow-2xl">
+  <div class="modal-dialog-box relative w-full max-w-2xl max-h-[88svh] overflow-y-auto overscroll-contain p-6 sm:p-8 rounded-3xl bg-white border border-[#F1E6EE] shadow-2xl" data-lenis-prevent>
     
     <!-- Close Button -->
     <button

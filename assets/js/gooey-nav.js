@@ -281,7 +281,13 @@ void main() {
       };
       s.pillRgb = parse(s.pillColor);
 
-      const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const isReducedMotion = () => {
+        if (typeof window.__shreeShouldReduceMotion === 'function') {
+          return window.__shreeShouldReduceMotion();
+        }
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      };
+      const reduced = isReducedMotion();
       const supportsPathClip = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('clip-path', 'path("M0,0Z")');
       let gl = null;
       try {
@@ -695,6 +701,8 @@ void main() {
       };
 
       const onOver = event => {
+        if (event.pointerType === 'touch') return;
+        if (document.documentElement.getAttribute('data-last-pointer') === 'touch') return;
         const item = event.target.closest('[data-gooey-index]');
         if (!item || !list.contains(item)) return;
         const index = Number(item.dataset.gooeyIndex);
@@ -755,11 +763,11 @@ void main() {
             e.preventDefault();
             targetEl.classList.add('is-revealed');
             const navOffset = 90;
-            if (window.__lenis) {
+            if (window.__lenis && !isReducedMotion()) {
               window.__lenis.scrollTo(targetEl, { offset: -navOffset, duration: 1.2 });
             } else {
               const elPos = targetEl.getBoundingClientRect().top + window.pageYOffset - navOffset;
-              window.scrollTo({ top: elPos, behavior: 'smooth' });
+              window.scrollTo({ top: elPos, behavior: isReducedMotion() ? 'auto' : 'smooth' });
             }
             if (history.pushState) {
               history.pushState(null, '', href);
@@ -770,10 +778,10 @@ void main() {
           const targetFile = href.split('/').pop();
           if (currentFile === targetFile || (currentFile === '' && targetFile === 'index.php')) {
             e.preventDefault();
-            if (window.__lenis) {
+            if (window.__lenis && !isReducedMotion()) {
               window.__lenis.scrollTo(0, { duration: 1.2 });
             } else {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.scrollTo({ top: 0, behavior: isReducedMotion() ? 'auto' : 'smooth' });
             }
             return;
           }

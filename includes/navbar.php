@@ -23,7 +23,7 @@ foreach ($navItems as $idx => $item) {
     }
 }
 ?>
-<header id="main-header" class="fixed top-2.5 sm:top-4 inset-x-0 z-50 pointer-events-none">
+<header id="main-header" class="fixed top-2.5 sm:top-4 inset-x-0 z-40 pointer-events-none">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div id="navbar-dock" class="w-full pointer-events-auto glass-navbar-dock px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between transition-all duration-300">
       
