@@ -1,7 +1,8 @@
 <?php
-if (!isset($navLinks) || !isset($servicesData)) {
+if (!isset($servicesData)) {
     require_once __DIR__ . '/data.php';
 }
+$navLinks = $navLinks ?? [];
 $currentPage = $currentPage ?? basename($_SERVER['PHP_SELF'] ?? 'index.php');
 $isHomePage = ($currentPage === 'index.php' || $currentPage === '' || $currentPage === '/');
 ?>

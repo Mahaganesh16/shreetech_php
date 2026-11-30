@@ -12,15 +12,6 @@ $companyInfo = [
     'copyright' => '© ' . date('Y') . ' Shreetech Hub. All rights reserved.'
 ];
 
-$navLinks = [
-    ['label' => 'Home', 'href' => 'index.php#home', 'page' => 'home'],
-    ['label' => 'About', 'href' => 'index.php#about', 'page' => 'about'],
-    ['label' => 'Services', 'href' => 'index.php#services', 'page' => 'services'],
-    ['label' => 'Technologies', 'href' => 'index.php#technologies', 'page' => 'technologies'],
-    ['label' => 'Projects', 'href' => 'index.php#projects', 'page' => 'projects'],
-    ['label' => 'Careers', 'href' => 'careers.php', 'page' => 'careers'],
-];
-
 $servicesData = [
     [
         'id' => 'website-development',
