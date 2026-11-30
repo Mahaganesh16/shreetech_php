@@ -603,6 +603,27 @@ html[data-motion-override="off"] .flip-card-inner {
   -webkit-backdrop-filter: none !important;
 }
 
+#mobile-menu a.mobile-nav-link {
+  border: 1px solid transparent;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: none;
+}
+
+@media (any-hover: hover) {
+  html:not([data-last-pointer="touch"]) #mobile-menu a.mobile-nav-link:hover {
+    color: #C01858;
+    background-color: #FFF0F5;
+    border-color: #F1E6EE;
+  }
+}
+
+#mobile-menu a.mobile-nav-link:active {
+  color: #C01858 !important;
+  background-color: #FFF0F5 !important;
+  border-color: #F1E6EE !important;
+}
+
 #mobile-menu a[data-mobile-active="true"] {
   color: #C01858 !important;
   background-color: #FFF0F5 !important;

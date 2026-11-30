@@ -141,7 +141,8 @@ foreach ($navItems as $idx => $item) {
         ?>
           <a
             href="<?php echo htmlspecialchars($item['href']); ?>"
-            class="px-4 py-2.5 text-sm font-bold rounded-xl transition-colors <?php echo $isActive ? 'text-[#C01858] bg-[#FFF0F5] border border-[#F1E6EE] shadow-xs' : 'text-[#020617] hover:text-[#C01858] hover:bg-[#FFF0F5]'; ?>"
+            <?php echo $isActive ? 'data-mobile-active="true"' : ''; ?>
+            class="mobile-nav-link px-4 py-2.5 text-sm font-bold text-[#020617] rounded-xl transition-colors"
           >
             <?php echo htmlspecialchars($item['label']); ?>
           </a>

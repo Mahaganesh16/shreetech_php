@@ -32,8 +32,14 @@ function initShreeTech() {
   };
 
   // Pointer-type tracking so 2-in-1 / touch laptops retain mouse hover while touch taps avoid sticky hover
+  let lastTouchPointerAt = 0;
   const setLastPointerType = (pointerType) => {
     if (!pointerType) return;
+    if (pointerType === 'touch') {
+      lastTouchPointerAt = performance.now();
+    } else if (performance.now() - lastTouchPointerAt < 900) {
+      return;
+    }
     if (document.documentElement.getAttribute('data-last-pointer') !== pointerType) {
       document.documentElement.setAttribute('data-last-pointer', pointerType);
     }
@@ -383,6 +389,10 @@ function initShreeTech() {
     if (!mobileMenu) return;
     if (open) {
       mobileMenu.classList.remove('hidden');
+      if (isSinglePageApp) {
+        refreshSectionOffsets();
+        evaluateScrollSpy();
+      }
     } else {
       mobileMenu.classList.add('hidden');
     }
@@ -1497,14 +1507,43 @@ function initShreeTech() {
 
   let currentActiveNavIndex = -1;
   const gooeyEl = document.getElementById('shree-gooey-nav');
-  const mobileNavLinks = document.querySelectorAll('#mobile-menu a[href^="#"]');
+  const mobileNavLinks = document.querySelectorAll('#mobile-menu a.mobile-nav-link');
+
+  const setMobileActiveLink = (activeLink) => {
+    if (!mobileNavLinks || !mobileNavLinks.length) return;
+    mobileNavLinks.forEach((link) => {
+      if (link === activeLink) {
+        link.setAttribute('data-mobile-active', 'true');
+      } else {
+        link.removeAttribute('data-mobile-active');
+      }
+    });
+  };
+
+  if (mobileMenu && mobileNavLinks.length) {
+    mobileNavLinks.forEach((link) => {
+      const activateTouched = () => setMobileActiveLink(link);
+      link.addEventListener('pointerdown', activateTouched, { passive: true });
+      link.addEventListener('touchstart', activateTouched, { passive: true });
+    });
+
+    // Update highlight live if user slides finger across mobile menu links
+    mobileMenu.addEventListener('touchmove', (e) => {
+      if (!e.touches || !e.touches[0]) return;
+      const hit = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+      const link = hit ? hit.closest('a.mobile-nav-link') : null;
+      if (link && mobileMenu.contains(link)) {
+        setMobileActiveLink(link);
+      }
+    }, { passive: true });
+  }
 
   const updateActiveNav = (newIndex, activeSectionId) => {
     if (newIndex === currentActiveNavIndex) return;
     currentActiveNavIndex = newIndex;
 
-    // 1. Sync GooeyNav liquid pill if available
-    if (gooeyEl && gooeyEl.__gooeyNavInstance && typeof gooeyEl.__gooeyNavInstance.select === 'function') {
+    // 1. Sync GooeyNav liquid pill on desktop (>= 1024px)
+    if (window.innerWidth >= 1024 && gooeyEl && gooeyEl.__gooeyNavInstance && typeof gooeyEl.__gooeyNavInstance.select === 'function') {
       if (newIndex >= 0) {
         gooeyEl.__gooeyNavInstance.select(newIndex);
       } else {
@@ -1516,17 +1555,21 @@ function initShreeTech() {
       }
     }
 
-    // 2. Sync mobile nav active link styling via data-mobile-active (avoids Tailwind class MutationObserver scan)
+    // 2. Sync mobile nav active link styling (strictly one selected item at a time)
     if (mobileNavLinks && mobileNavLinks.length) {
-      mobileNavLinks.forEach((link) => {
-        const href = link.getAttribute('href');
-        const isMatch = href === '#' + activeSectionId || (newIndex === 0 && href === '#home');
-        if (isMatch) {
-          link.setAttribute('data-mobile-active', 'true');
-        } else {
-          link.removeAttribute('data-mobile-active');
-        }
-      });
+      const canonicalId = activeSectionId === 'why-us'
+        ? 'about'
+        : (activeSectionId === 'testimonials' ? 'projects' : activeSectionId);
+      let matchedLink = null;
+      if (newIndex >= 0) {
+        mobileNavLinks.forEach((link) => {
+          const href = link.getAttribute('href');
+          if (href === '#' + canonicalId || (newIndex === 0 && href === '#home')) {
+            matchedLink = link;
+          }
+        });
+      }
+      setMobileActiveLink(matchedLink);
     }
   };
 
@@ -1550,7 +1593,9 @@ function initShreeTech() {
     }
   };
 
+  let navClickLockUntil = 0;
   const evaluateScrollSpy = (scrollPos) => {
+    if (performance.now() < navClickLockUntil) return;
     const y = typeof scrollPos === 'number' ? scrollPos : window.scrollY;
     if (!cachedDocHeight || cachedSections.length === 0) {
       refreshSectionOffsets();
@@ -1611,26 +1656,37 @@ function initShreeTech() {
       if (target) {
         e.preventDefault();
 
-        // Close mobile dropdown menu if open
-        setMobileMenuOpen(false);
-
-        // Scroll to target with offset for sticky navbar
-        const navOffset = 80;
-        const targetTop = target.getBoundingClientRect().top + window.pageYOffset - navOffset;
-        if (lenis && !shouldReduceMotion()) {
-          lenis.scrollTo(target, { offset: -navOffset, duration: 1.0 });
-        } else {
-          smoothScrollToY(targetTop);
+        const isMobileAnchor = !!anchor.closest('#mobile-menu');
+        if (isMobileAnchor && anchor.classList.contains('mobile-nav-link')) {
+          setMobileActiveLink(anchor);
         }
 
-        if (history.pushState) {
-          history.pushState(null, '', hash);
-        }
-
-        // Identify corresponding nav index
+        // Identify corresponding nav index and lock briefly during smooth scroll
         const found = navTrackSections.find((item) => '#' + item.id === hash);
         if (found) {
+          navClickLockUntil = performance.now() + 1200;
           updateActiveNav(found.navIndex, found.id);
+        }
+
+        const runScrollToTarget = () => {
+          setMobileMenuOpen(false);
+          const navOffset = 80;
+          const targetTop = target.getBoundingClientRect().top + window.pageYOffset - navOffset;
+          if (lenis && !shouldReduceMotion()) {
+            lenis.scrollTo(target, { offset: -navOffset, duration: 1.0 });
+          } else {
+            smoothScrollToY(targetTop);
+          }
+
+          if (history.pushState) {
+            history.pushState(null, '', hash);
+          }
+        };
+
+        if (isMobileAnchor) {
+          setTimeout(runScrollToTarget, 140);
+        } else {
+          runScrollToTarget();
         }
       }
     });
@@ -1726,7 +1782,7 @@ function initShreeTech() {
     if (pinTrack) {
       updateStackingCards(false, y);
     }
-    if (isSinglePageApp && window.innerWidth >= 1024) {
+    if (isSinglePageApp && (window.innerWidth >= 1024 || (mobileMenu && !mobileMenu.classList.contains('hidden')))) {
       evaluateScrollSpy(y);
     }
   };
