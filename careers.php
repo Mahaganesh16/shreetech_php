@@ -218,7 +218,7 @@ $openPositions = [
             </div>
 
             <!-- Short Description -->
-            <p class="text-xs sm:text-sm text-[#334155] font-medium leading-relaxed mt-3.5 mb-4 font-body line-clamp-2">
+            <p class="text-sm text-[#334155] font-medium leading-relaxed mt-3.5 mb-4 font-body line-clamp-2">
               <?php echo htmlspecialchars($pos['description']); ?>
             </p>
           </div>
@@ -262,7 +262,7 @@ $openPositions = [
         <h2 class="text-2xl sm:text-3xl font-black text-[#C01858] tracking-tight font-heading mb-2">
           Submit Your Resume
         </h2>
-        <p class="text-xs sm:text-sm text-[#475569] leading-relaxed font-medium font-body max-w-lg mx-auto">
+        <p class="text-sm text-[#475569] leading-relaxed font-medium font-body max-w-lg mx-auto">
           Please fill out the details below and attach your latest resume. Our talent team will review your application promptly.
         </p>
       </div>
@@ -478,7 +478,7 @@ $openPositions = [
       <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F172A] font-heading mb-2">
         Key Responsibilities
       </h4>
-      <ul id="modal-job-responsibilities" class="space-y-2 text-xs sm:text-sm text-[#334155] leading-relaxed font-medium font-body"></ul>
+      <ul id="modal-job-responsibilities" class="space-y-2 text-sm text-[#334155] leading-relaxed font-medium font-body"></ul>
     </div>
 
     <!-- Skills -->

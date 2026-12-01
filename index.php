@@ -141,7 +141,7 @@ require_once __DIR__ . '/includes/header.php';
         </h1>
 
         <!-- Description -->
-        <p class="mt-4 sm:mt-6 text-sm sm:text-base md:text-lg text-[#475569] font-normal leading-relaxed">
+        <p class="mt-4 sm:mt-6 text-base sm:text-base md:text-lg text-[#475569] font-normal leading-relaxed">
           ShreeTech is an emerging internship training startup lead by highly experienced professionals who unfold various industry chapters and worked with reputable organizations.
         </p>
 
@@ -349,10 +349,10 @@ require_once __DIR__ . '/includes/header.php';
      ========================================================================= -->
 <section id="about" class="relative z-10 pt-[5.75rem] pb-10 sm:pt-8 sm:pb-10 md:pt-8 md:pb-10 bg-transparent overflow-x-clip overflow-y-visible scroll-mt-24">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-start lg:items-center">
       
       <!-- Left Column: Story & Deliverables -->
-      <div class="lg:col-span-6 space-y-4 sm:space-y-6">
+      <div class="lg:col-span-6 space-y-4 sm:space-y-5">
         <div class="glass-pill inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-[#8B5CF6]">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#FF6B00]"></i>
           <span>About Shree Tech</span>
@@ -363,23 +363,24 @@ require_once __DIR__ . '/includes/header.php';
         </h2>
 
         <p class="about-story-para text-base text-[#334155] leading-relaxed font-medium font-body">
-          <strong class="font-bold text-[#0F172A]">SHREETECH</strong> We would be happy to collaborate with you to present you to the information technology solutions we have to offer. Shreetech Hub, which was founded in 2015, is a pioneer in offering IT infrastructure and solutions across a range of platforms. Since their inception, businesses have been using Shreetech. Shreetech believes in going above and beyond the duty of a simple solution provider to its clientele by fusing intuition and rigour with practical business acumen. Shreetech gives consumers access to technology through the delivery of simple solutions that increase productivity.
+          <span class="font-bold text-[#0F172A]">SHREETECH</span> We would be happy to collaborate with you to present you to the information technology solutions we have to offer. Shreetech Hub, which was founded in 2015, is a pioneer in offering IT infrastructure and solutions across a range of platforms. Since their inception, businesses have been using Shreetech. Shreetech believes in going above and beyond the duty of a simple solution provider to its clientele by fusing intuition and rigour with practical business acumen. Shreetech gives consumers access to technology through the delivery of simple solutions that increase productivity.
         </p>
 
-        <p class="about-story-para text-base text-[#334155] leading-relaxed font-medium font-body">
-          <strong class="font-bold text-[#0F172A]"> Research & Engineering Solutions Through ISRD</strong> <br>
-ShreeTechHub extends its capabilities into research, engineering, and technology development through <strong class="font-bold text-[#0F172A]">ISRD (Integrated Society for Research and Development )</strong>, a dedicated initiative focused on hardware prototyping, embedded systems, electronics, IoT, and research-driven innovation.
-ISRD also provides technical guidance and assistance for MSME projects, research initiatives, government funding opportunities, and funding application preparation.
-Whether you are a researcher, startup, entrepreneur, or organization looking to develop a technical idea, ISRD can support you from concept to implementation.
-Explore  
-        </p>
+        <div class="space-y-2 pt-1">
+          <h3 class="text-base sm:text-lg font-bold text-[#0F172A] font-heading">
+            Research &amp; Engineering Solutions Through ISRD
+          </h3>
+          <p class="about-story-para text-base text-[#334155] leading-relaxed font-medium font-body">
+            ShreeTechHub extends its capabilities into research, engineering, and technology development through <span class="font-bold text-[#0F172A]">ISRD (Integrated Society for Research and Development)</span>, a dedicated initiative focused on hardware prototyping, embedded systems, electronics, IoT, and research-driven innovation. ISRD also provides technical guidance and assistance for MSME projects, research initiatives, government funding opportunities, and funding application preparation. Whether you are a researcher, startup, entrepreneur, or organization looking to develop a technical idea, ISRD can support you from concept to implementation.
+          </p>
+        </div>
 
         <div class="about-cta-row pt-2">
           <a
             href="#services"
             class="inline-flex items-center gap-2 text-base font-bold text-[#FF6B00] hover:text-[#C01858] transition-colors group cursor-pointer font-body"
           >
-            <span>Read More About Our Engineering Practices</span>
+            <span>Explore About Our Engineering resources</span>
             <i data-lucide="arrow-right" class="w-4.5 h-4.5 group-hover:translate-x-1 transition-transform"></i>
           </a>
 
@@ -906,7 +907,7 @@ Explore
 <!-- =========================================================================
      7. FEATURED PROJECTS SECTION (#projects) - 3D STACKING CARD DECK
      ========================================================================= -->
-<section id="projects" class="relative w-full pt-[5.75rem] pb-4 sm:py-0 bg-transparent select-none scroll-mt-24">
+<section id="projects" class="relative w-full pt-[5.75rem] pb-7 sm:py-0 bg-transparent select-none scroll-mt-24">
   
   <!-- SCROLL-CONTROLLED PINNED STACKING TRACK -->
   <div id="projects-pin-track" class="relative w-full">
@@ -1110,7 +1111,7 @@ Explore
                     </div>
                   </div>
 
-                  <p class="text-xs sm:text-sm text-[#1E293B] font-medium font-body leading-relaxed line-clamp-4">
+                  <p class="text-sm text-[#1E293B] font-medium font-body leading-relaxed line-clamp-4">
                     &ldquo;<?php echo htmlspecialchars($t['content']); ?>&rdquo;
                   </p>
                 </div>
@@ -1594,7 +1595,7 @@ Explore
       <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F172A] font-heading">
         Architectural Highlights
       </h4>
-      <div class="space-y-2 text-xs sm:text-sm text-[#1E293B] leading-relaxed font-medium font-body">
+      <div class="space-y-2 text-sm text-[#1E293B] leading-relaxed font-medium font-body">
         <div class="flex items-start gap-2">
           <i data-lucide="check-circle-2" class="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5"></i>
           <span>Sub-second response latencies verified under peak production load</span>
