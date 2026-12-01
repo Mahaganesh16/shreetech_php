@@ -129,7 +129,7 @@ $projectsData = [
         'category' => 'enterprise',
         'categoryLabel' => 'Research & Publishing',
         'client' => 'Kiaura Innovations & Publications',
-        'year' => '2025',
+        'year' => '2026',
         'summary' => 'Comprehensive academic research publishing platform and digital monograph distribution portal with peer-review workflow management, book catalog indexing, and automated order processing.',
         'imageUrl' => 'assets/images/kiaurra.webp',
         'metrics' => ['label' => 'Publications Indexed', 'value' => '10,000+']
@@ -140,7 +140,7 @@ $projectsData = [
         'category' => 'mobile',
         'categoryLabel' => 'Mobile Application',
         'client' => 'Blood Donor Network',
-        'year' => '2025',
+        'year' => '2026',
         'summary' => 'Real-time GPS blood donor identification and emergency alert application connecting voluntary donors with patients and regional blood banks in critical care scenarios.',
         'imageUrl' => 'assets/images/blood-donor.webp',
         'imageFit' => 'contain',
@@ -153,7 +153,7 @@ $projectsData = [
         'category' => 'web',
         'categoryLabel' => 'Tours & Travel Portal',
         'client' => 'Madurai Sky Top Tours & Travels',
-        'year' => '2025',
+        'year' => '2026',
         'summary' => 'Comprehensive online travel booking, holiday tour package management, and tourist transportation portal featuring customized South Indian temple itineraries, vehicle fleet reservations, and round-the-clock trip coordination.',
         'imageUrl' => 'assets/images/sky-top.webp',
         'metrics' => ['label' => 'Happy Travelers', 'value' => '15,000+']
@@ -164,7 +164,7 @@ $projectsData = [
         'category' => 'web',
         'categoryLabel' => 'Pre-Owned Marketplace & Classifieds',
         'client' => 'TPOM Networks',
-        'year' => '2025',
+        'year' => '2026',
         'summary' => 'Comprehensive pre-owned multi-category marketplace connecting verified buyers and sellers across automobiles, real estate, electronics, and home appliances with fast listing indexing and direct dealer inquiries.',
         'imageUrl' => 'assets/images/tpom.webp',
         'metrics' => ['label' => 'Verified Listings', 'value' => '30,000+']

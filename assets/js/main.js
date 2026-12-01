@@ -461,11 +461,6 @@ function initShreeTech() {
       return;
     }
 
-    if (performance.now() < headerResizeCooldownUntil) {
-      lastHeaderScrollY = y;
-      return;
-    }
-
     const delta = y - lastHeaderScrollY;
     lastHeaderScrollY = y;
 
@@ -475,9 +470,14 @@ function initShreeTech() {
       return;
     }
 
-    // Freeze hide/show near the document bottom to avoid iOS/Android rubber-band toggle jitter
+    // Never hide header during mobile URL-bar height changes or at the document bottom,
+    // while allowing deliberate upward swipes out of the footer to reveal smoothly.
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    if (maxScroll > 120 && y >= maxScroll - 24) {
+    const nearBottom = maxScroll > 120 && y >= maxScroll - 24;
+    const inResizeCooldown = performance.now() < headerResizeCooldownUntil;
+
+    if ((nearBottom || inResizeCooldown) && delta >= 0) {
+      if (nearBottom) headerScrollAccum = 0;
       return;
     }
 
@@ -487,9 +487,10 @@ function initShreeTech() {
       headerScrollAccum += delta;
     }
 
-    if (headerScrollAccum > 18) {
+    const revealThreshold = nearBottom ? -22 : -14;
+    if (!nearBottom && !inResizeCooldown && headerScrollAccum > 18) {
       setHeaderHidden(true);
-    } else if (headerScrollAccum < -14) {
+    } else if (headerScrollAccum < revealThreshold) {
       setHeaderHidden(false);
     }
   };

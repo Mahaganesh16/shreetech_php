@@ -24,7 +24,6 @@
 html {
   scroll-behavior: auto !important;
   background-color: #ffffff;
-  overscroll-behavior-y: none;
   overflow-x: clip;
   width: 100%;
   max-width: 100%;
@@ -39,7 +38,6 @@ body {
   color: #334155;
   font-family: var(--font-body);
   letter-spacing: -0.005em;
-  overscroll-behavior-y: none;
   overflow-x: clip;
   width: 100%;
   max-width: 100%;
@@ -85,7 +83,7 @@ h6:not([class*="leading-"]) {
 }
 
 main :is(p, li):not([class*="leading-"]):not([data-field-error]),
-main > section .leading-relaxed,
+main>section .leading-relaxed,
 #project-modal .leading-relaxed,
 #job-details-modal .leading-relaxed,
 #resume-success-modal .leading-relaxed {
@@ -1851,13 +1849,19 @@ html[data-motion-override="off"] .tech-diagonal-row {
   }
 
   .stacking-cards-deck {
-    height: calc(clamp(165px, calc(100vh - 370px), 330px) + 92px);
-    height: calc(clamp(165px, calc(100svh - 370px), 330px) + 92px);
+    height: calc(clamp(206px, calc((100vh - 370px) * 1.2), 406px) + 92px);
+    height: calc(clamp(206px, calc((100svh - 370px) * 1.2), 406px) + 92px);
   }
 
   .open-project-modal {
-    height: clamp(165px, calc(100vh - 370px), 330px);
-    height: clamp(165px, calc(100svh - 370px), 330px);
+    height: clamp(206px, calc((100vh - 370px) * 1.2), 406px);
+    height: clamp(206px, calc((100svh - 370px) * 1.2), 406px);
+  }
+
+  .stacking-card-box {
+    box-shadow:
+      0 10px 24px -6px rgba(15, 23, 42, 0.09),
+      0 0 0 1px rgba(241, 230, 238, 0.8);
   }
 }
 
@@ -1920,7 +1924,8 @@ html[data-motion-override="off"] .stacking-card-box {
    ========================================================================= */
 .site-footer {
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   isolation: isolate;
   margin-top: 0;
   padding-top: 10.5rem;
@@ -1929,7 +1934,7 @@ html[data-motion-override="off"] .stacking-card-box {
   background-repeat: no-repeat;
   background-size: 100% 100%;
   background-image:
-    radial-gradient(96% 38% at 58% 100%,
+    radial-gradient(104% 38% at 54% 100%,
       #FFA347 0%,
       #FB7D2F 18%,
       #F54927 38%,
@@ -1937,12 +1942,12 @@ html[data-motion-override="off"] .stacking-card-box {
       rgba(52, 14, 30, 0.72) 78%,
       transparent 100%),
     radial-gradient(62% 32% at 14% 100%,
-      rgba(255, 58, 40, 0.72) 0%,
-      rgba(165, 30, 34, 0.45) 45%,
+      rgba(255, 58, 40, 0.68) 0%,
+      rgba(165, 30, 34, 0.42) 45%,
       transparent 82%),
     radial-gradient(54% 30% at 94% 100%,
-      rgba(254, 135, 97, 0.56) 0%,
-      rgba(138, 36, 58, 0.36) 48%,
+      rgba(254, 135, 97, 0.52) 0%,
+      rgba(138, 36, 58, 0.34) 48%,
       transparent 85%),
     linear-gradient(180deg,
       rgba(255, 255, 255, 0) 0px,
@@ -1967,6 +1972,24 @@ html[data-motion-override="off"] .stacking-card-box {
   border-top: none;
   box-shadow: none;
   color: rgba(226, 232, 240, 0.90);
+}
+
+/* Feather-soft light-black scroll elevation shadow strictly above the footer top edge */
+.site-footer::before {
+  content: '';
+  position: absolute;
+  top: -18px;
+  left: 0;
+  right: 0;
+  height: 28px;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.025) 28%,
+    rgba(0, 0, 0, 0.065) 56%,
+    rgba(0, 0, 0, 0.032) 78%,
+    rgba(0, 0, 0, 0) 100%);
 }
 
 .site-footer .footer-grid {
@@ -2073,6 +2096,7 @@ html[data-motion-override="off"] .stacking-card-box {
 }
 
 @media (any-hover: hover) {
+
   html:not([data-last-pointer="touch"]) .site-footer .footer-social-btn:hover,
   html:not([data-last-pointer="touch"]) .site-footer .footer-back-top:hover {
     background: rgba(255, 107, 44, 0.22);
@@ -2153,6 +2177,16 @@ html[data-motion-override="off"] .stacking-card-box {
   .site-footer .footer-contact-text,
   .site-footer .footer-desc {
     font-size: 0.84375rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .site-footer .footer-grid {
+    column-gap: 0.75rem;
+  }
+
+  .site-footer .footer-bottom-bar {
+    row-gap: 0.75rem;
   }
 }
 
