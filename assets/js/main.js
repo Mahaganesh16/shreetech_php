@@ -1817,11 +1817,41 @@ function initShreeTech() {
 
   // Unified Scroll Sync across Lenis Smooth Wheel AND Native Scrollbar/Keyboard/Touchpad Scrolls
   let lastSyncedY = -1;
+  let lastFooterShadowY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+  let footerScrollUpTimer = null;
+  let footerShadowVisible = false;
+  const siteFooterEl = document.querySelector('.site-footer');
+  const setFooterScrollUpShadow = (show) => {
+    if (!siteFooterEl || footerShadowVisible === show) return;
+    footerShadowVisible = show;
+    siteFooterEl.classList.toggle('footer-scroll-up-shadow', show);
+  };
+
   let nativeScrollRaf = null;
   const syncAllOnScroll = (yPos) => {
     const y = typeof yPos === 'number' ? yPos : (window.scrollY || window.pageYOffset || 0);
     if (Math.abs(y - lastSyncedY) < 0.25) return;
     lastSyncedY = y;
+
+    if (siteFooterEl) {
+      const footerDelta = y - lastFooterShadowY;
+      lastFooterShadowY = y;
+      if (window.innerWidth < 768 && footerDelta < -0.5) {
+        setFooterScrollUpShadow(true);
+        if (footerScrollUpTimer) clearTimeout(footerScrollUpTimer);
+        footerScrollUpTimer = setTimeout(() => {
+          footerScrollUpTimer = null;
+          setFooterScrollUpShadow(false);
+        }, 180);
+      } else if (footerDelta > 0.5 || window.innerWidth >= 768) {
+        if (footerScrollUpTimer) {
+          clearTimeout(footerScrollUpTimer);
+          footerScrollUpTimer = null;
+        }
+        setFooterScrollUpShadow(false);
+      }
+    }
+
     updateHeaderScroll(y);
     checkStatCountersVisible();
     if (pinTrack) {
